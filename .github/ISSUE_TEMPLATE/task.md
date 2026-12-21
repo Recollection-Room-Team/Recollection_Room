@@ -1,9 +1,6 @@
 ---
 name: タスク
 about: 開発・設計・テスト・管理などの作業を登録する
-title: ''
-labels: ''
-assignees: ''
 ---
 
 <!--
