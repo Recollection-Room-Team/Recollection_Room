@@ -1007,6 +1007,12 @@ iOS・Android向けのネイティブアプリケーション開発
 
 画像の保存先はプロジェクト直下の `uploads/images/` 配下とし、メモ・メイン日記・サブ日記ごとに保存先を分ける。
 
+保存対象 | 保存先
+-- | --
+メモ | uploads/images/memo/
+メイン日記 | uploads/images/diary/
+サブ日記 | uploads/images/sub_diary/
+
 ## CON-18
 
 ### 内容
