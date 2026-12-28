@@ -13,6 +13,29 @@
 
 # 2. プロジェクト構成
 
+プロジェクト全体のディレクトリ構成は以下のとおりとする。
+
+```text
+Recollection_Room/
+├── docs/
+│   ├── 00_development/    # 開発関連資料
+│   ├── 01_requirements/   # 要件定義関連資料
+│   ├── 02_design/         # 設計関連資料
+│   ├── 03_detailed/       # 詳細設計関連資料
+│   └── 04_testing/        # テスト関連資料
+├── uploads/
+│   └── images/
+│       ├── memo/          # メモに添付された画像
+│       ├── diary/         # メイン日記に添付された画像
+│       └── sub-diary/     # サブ日記に添付された画像
+├── src/
+├── build.gradle
+├── settings.gradle
+└── その他のプロジェクト設定ファイル
+```
+
+Javaソースコードの構成は以下のとおりとする。
+
 ```text
 src/main/java/com/example/project/
 ├── config/        # アプリの設定クラス
@@ -27,19 +50,23 @@ src/main/java/com/example/project/
 └── util/          # 共通で使用する処理
 ```
 
+リソースファイルの構成は以下のとおりとする。
+
 ```text
 src/main/resources/
 ├── static/
-| 	├── css/       # CSSフォルダ
-|   ├── js/        # JavaScriptフォルダ
-|   └── images/    # 画像フォルダ
+│   ├── css/       # CSSフォルダ
+│   ├── js/        # JavaScriptフォルダ
+│   └── images/    # アプリケーションで使用する静的画像
 ├── templates/     # ThymeleafのHTMLテンプレート
 ├── data.sql       # 初期データの登録
 └── schema.sql     # データベースのテーブル定義
 ```
 
+テストコードの構成は以下のとおりとする。
+
 ```text
-src/test/           
+src/test/
 ├── controller/    # Controllerのテスト
 ├── service/       # Serviceのテスト
 └── repository/    # Repositoryのテスト
@@ -184,6 +211,20 @@ src/test/
 5. PATCH
 6. DELETE
 7. その他のリクエスト処理 ※存在する場合のみ
+
+## 4.3. 画像ファイルの保存ルール
+
+- ユーザーがアップロードした画像は、プロジェクト直下の `uploads/images/` に保存する。
+- 保存先は機能ごとに以下のように分ける。
+  - メモ：`uploads/images/memo/`
+  - メイン日記：`uploads/images/diary/`
+  - サブ日記：`uploads/images/sub-diary/`
+- 画像本体はサーバーのローカルファイルシステムに保存する。
+- データベースには画像本体を格納せず、保存先パスやファイル名などの管理情報を保存する。
+- `uploads/images/` は静的ファイルの公開対象から除外する。
+- 画像の取得時には認証状態および画像の所有者を確認する。
+- 画像ファイルの保存・取得・削除は、適切なServiceを通して処理する。
+- AWS S3などの外部クラウドストレージは今回使用しない。
 
 # 5. エラーハンドリング
 
