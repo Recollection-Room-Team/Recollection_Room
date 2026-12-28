@@ -23,22 +23,24 @@
 
 ### 2-1. users（ユーザーアカウント）
 
-ユーザーのアカウント情報と最終利用日時を管理する。
+ユーザーのアカウント情報と最終ログイン日時を管理する。
 
 | No. | カラム名 | データ型 | NULL許可 | 主キー | 外部キー | UNIQUE制約 | デフォルト値 | 説明 |
 |---|---|---|---|---|---|---|---|---|
 | 1 | user_id | BIGINT | 不可 | ○ |  |  | IDENTITY | ユーザーID |
 | 2 | email | VARCHAR(255) | 不可 |  |  | ○ |  | メールアドレス |
 | 3 | password_hash | VARCHAR(255) | 不可 |  |  |  |  | ハッシュ化したパスワード |
-| 4 | last_used_at | TIMESTAMP | 可 |  |  |  | NULL | 最終利用日時 |
-| 5 | created_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 登録日時 |
-| 6 | updated_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 更新日時 |
+| 4 | account_status | VARCHAR(20) | 不可 |  |  |  |  | アカウント状態 |
+| 5 | last_login_at | TIMESTAMP | 可 |  |  |  | NULL | 最終ログイン日時 |
+| 6 | created_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 登録日時 |
+| 7 | updated_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 更新日時 |
 
 **制約・補足**
 
 - `email` は重複不可とする。
-- `last_used_at` はログイン時など、ユーザーの利用状況に応じて更新する。
-- 最終利用日時は、3日以上利用が空いた場合の管理者くんの台詞表示判定に使用する。
+- `account_status` でアカウントの状態を管理する。
+- `last_login_at` はログイン成功時に更新する。
+- 最終ログイン日時は、3日以上利用が空いた場合の管理者くんの台詞表示判定に使用する。
 - パスワードはハッシュ化して保存する。
 
 ### 2-2. user_settings（ユーザー設定）
