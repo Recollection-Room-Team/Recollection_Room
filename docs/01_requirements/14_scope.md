@@ -1011,7 +1011,7 @@ iOS・Android向けのネイティブアプリケーション開発
 -- | --
 メモ | uploads/images/memo/
 メイン日記 | uploads/images/diary/
-サブ日記 | uploads/images/sub_diary/
+サブ日記 | uploads/images/sub-diary/
 
 ## CON-18
 
