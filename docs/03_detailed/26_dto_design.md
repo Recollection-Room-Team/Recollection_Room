@@ -18,7 +18,7 @@
 | 画面表示用データ | Thymeleafの初期表示に必要な項目を持つ。 | `DialogueView` |
 | Entity | DBに保存する値を持つ。`entity` パッケージで管理する。 | `Memo`、`Attachment` |
 
-Form・DTOは `model` パッケージに置く。ControllerはJSONを `@RequestBody`、画像フォームを `@ModelAttribute`、パスを `@PathVariable`、クエリを `@RequestParam` で受け取る。パスやクエリだけの操作には、原則として専用の入力クラスを作らない。
+用途に応じて `model.form`、`model.request`、`model.response`、`model.view` に分ける。ControllerはJSONを `@RequestBody`、画像フォームを `@ModelAttribute`、パスを `@PathVariable`、クエリを `@RequestParam` で受け取る。パスやクエリだけの操作には、原則として専用の入力クラスを作らない。
 
 ### 1.1 メモを更新する例
 
@@ -53,6 +53,7 @@ Form・DTOは `model` パッケージに置く。ControllerはJSONを `@RequestB
 - `success` は成功時に `true` を返す項目。すべての応答に付けるわけではない。HTTP 204では本文を返さない。
 - パスワード、ハッシュ値、画像の保存パスを応答に含めない。入力内容やDBの例外文をそのままエラーメッセージに使わない。パスワード・確認入力・記録の本文・画像の内容をログに残さない。
 - JSON名は外部IFに合わせ、DB列名やJavaの真偽値の命名規則によって通信上の名前を変えない。所有者、確認状態、削除理由、報酬解放状況はサーバー側で決める。
+- Javaの列挙型（enum）は、JSONとクエリでは定数名を文字列で送受信する。
 
 ## 2. APIとDTOの対応
 
@@ -179,7 +180,7 @@ Form・DTOは `model` パッケージに置く。ControllerはJSONを `@RequestB
 | `diaryId` | `Long` | 必須 | 通常は日記記事ID。034・035では種別に応じた対象ID、039では報酬ページIDを表す。 |
 | `subDiaryId` | `Long` | 必須 | サブ日記フォルダID。030・032では記事の所属も確認する。 |
 | `tagIds` | `List<Long>` | 任意 | 006の絞り込み。例 `?tagIds=3&tagIds=5`。省略時は本人の対象メモ全件。 |
-| `targetType` | `String` | 必須 | 034・035で `ENTRY`（記事）または `BOOK`（サブ日記フォルダ）を指定する。 |
+| `targetType` | `DiaryTargetType` | 必須 | 034・035で `ENTRY`（記事）または `BOOK`（サブ日記フォルダ）を指定する。 |
 | `year`、`month` | `Integer` | 必須 | 037・038の対象年と月。月は1〜12。 |
 | `date` | `LocalDate` | 必須 | 040の対象日。日本時間で1年前の同月同日。 |
 
@@ -194,7 +195,7 @@ Form・DTOは `model` パッケージに置く。ControllerはJSONを `@RequestB
 | `RegisterRequest` | `passwordConfirmation` | `String` | 必須 | 8〜64文字。`password` と完全一致すること。保存・応答の対象外。 |
 | `LoginRequest` | `email` | `String` | 必須 | 登録と同じ正規化を行い、メール形式と254文字以内を確認する。 |
 | `LoginRequest` | `password` | `String` | 必須 | 登録済みの認証情報と照合する。 |
-| `SettingsRequest` | `confirmationMode` | `String` | 必須 | `AUTO`（おまかせ、初期値）または `CONFIRM`（確認する）。 |
+| `SettingsRequest` | `confirmationMode` | `ConfirmationMode` | 必須 | `AUTO`（おまかせ、初期値）または `CONFIRM`（確認する）。 |
 | `TagRequest` | `name` | `String` | 必須 | 前後の空白を除去し、空でなく100文字以内。本人のタグ内で重複不可。 |
 | `SubDiaryRequest` | `name` | `String` | 必須 | 前後の空白を除去し、空でなく100文字以内。本人の利用中のサブ日記名と重複不可。 |
 
@@ -244,10 +245,10 @@ Form・DTOは `model` パッケージに置く。ControllerはJSONを `@RequestB
 | --- | --- | --- | --- | --- |
 | `DecisionsRequest` | `decisions` | `List<DecisionItem>` | 必須 | API-015で提示した全件の回答。空配列、IDの重複、回答漏れ、提示外のIDを認めない。 |
 | `DecisionItem` | `memoId` | `Long` | 必須 | 確認対象のメモID。 |
-| `DecisionItem` | `action` | `String` | 必須 | `KEEP`（残す）または `DELETE`（消す）。 |
+| `DecisionItem` | `action` | `ExpirationAction` | 必須 | `KEEP`（残す）または `DELETE`（消す）。 |
 | `MemoIdsRequest` | `memoIds` | `List<Long>` | 必須 | 一括復元または一括完全削除（API-014）の対象メモIDを1件以上指定する。同一IDの重複不可。 |
 | `DiaryTargetsRequest` | `targets` | `List<DiaryTarget>` | 必須 | 一括復元または一括完全削除（API-036）の対象記事・フォルダを1件以上指定する。同じ種別とIDの組の重複不可。 |
-| `DiaryTarget` | `targetType` | `String` | 必須 | `ENTRY` または `BOOK`。 |
+| `DiaryTarget` | `targetType` | `DiaryTargetType` | 必須 | `ENTRY` または `BOOK`。 |
 | `DiaryTarget` | `targetId` | `Long` | 必須 | 種別に対応する記事IDまたはフォルダID。 |
 
 全件を「残す」「消す」にする場合も、各メモのIDと回答を列挙する。API-016では重複を確認した後、回答に含まれるメモIDの集合と、API-015で提示してセッションに保持したメモIDの集合を照合する。回答が不足している場合は422を返し、処理を確定しない。提示後に期限を迎えたメモは次回の確認対象とする。
@@ -288,7 +289,7 @@ Form・DTOは `model` パッケージに置く。ControllerはJSONを `@RequestB
 | `ErrorResponse` | `message` (`String`) | 画面に表示する説明。HTTPステータスは応答側で設定する。 |
 | `RegisterResponse` | `success` (`Boolean`)<br>`userId` (`Long`)<br>`createdAt` (`OffsetDateTime`)<br>`updatedAt` (`OffsetDateTime`) | 登録後は自動ログインする。 |
 | `LoginResponse` | `success` (`Boolean`)<br>`userId` (`Long`) | セッションで認証状態を管理する。 |
-| `SettingsResponse` | `confirmationMode` (`String`) | 利用者ごとに全自動削除メモへ適用する設定値 `AUTO` または `CONFIRM`。 |
+| `SettingsResponse` | `confirmationMode` (`ConfirmationMode`) | 利用者ごとに全自動削除メモへ適用する設定値 `AUTO` または `CONFIRM`。 |
 
 ### 4.2 メモ・タグ・期限切れの確認
 
@@ -328,7 +329,7 @@ Form・DTOは `model` パッケージに置く。ControllerはJSONを `@RequestB
 | `DiaryCreateResponse` | `diaryId` (`Long`)<br>`success` (`Boolean`)<br>`createdAt` (`OffsetDateTime`)<br>`updatedAt` (`OffsetDateTime`)<br>`version` (`Long`) | メイン・サブ共通。`diaryId` は新しい記事のID。 |
 | `SubDiaryItem` | `subDiaryId` (`Long`)<br>`name` (`String`)<br>`createdAt` (`OffsetDateTime`) | フォルダ一覧の1件分。 |
 | `SubDiaryCreateResponse` | `subDiaryId` (`Long`)<br>`name` (`String`) | フォルダ作成結果。記録日数には加算しない。 |
-| `DiaryTrashItem` | `targetType` (`String`)<br>`targetId` (`Long`)<br>`title` (`String`)<br>`deletedAt` (`OffsetDateTime`)<br>`purgeAt` (`OffsetDateTime`) | 削除日時の降順。`title` は記事タイトルまたはフォルダ名。連動削除された記事は別の行にしない。 |
+| `DiaryTrashItem` | `targetType` (`DiaryTargetType`)<br>`targetId` (`Long`)<br>`title` (`String`)<br>`deletedAt` (`OffsetDateTime`)<br>`purgeAt` (`OffsetDateTime`) | 削除日時の降順。`title` は記事タイトルまたはフォルダ名。連動削除された記事は別の行にしない。 |
 
 ### 4.4 記録日数・報酬・過去の想起
 

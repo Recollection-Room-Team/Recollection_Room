@@ -14,8 +14,11 @@ Java 21、Spring Boot、Spring MVC、Spring Data JPA、PostgreSQLを使用する
 | `service` | 所有者や保存条件を確認し、必要な更新をひとまとまりで実行する。 | `MemoService` |
 | `repository` | 検索・保存・削除を行う。原則として `JpaRepository` を継承する。 | `MemoRepository` |
 | `entity` | テーブルの1行に対応するデータを持つ。 | `Memo` |
-| `model` | 入力用のForm・Request、応答用のResponse、表示用のデータを持つ。 | `MemoUpdateRequest` |
-| `enums` | 選択肢が決まっている値を管理する。 | `ConfirmationMode`、`BookType`、`DeletionReason` |
+| `model.form` | フォームから送信された入力値を受け取る。 | `ImageUploadForm` |
+| `model.request` | APIのJSON本文とその構成要素を受け取る。 | `MemoUpdateRequest`、`DecisionItem` |
+| `model.response` | APIの処理結果や一覧の各項目を持つ。 | `UpdateResponse`、`MemoItem` |
+| `model.view` | 画面の初期表示に必要なデータを持つ。 | `DialogueView` |
+| `enums` | 選択肢が決まっている値を管理する。 | `ConfirmationMode`、`DiaryTargetType`、`ExpirationAction`、`BookType`、`DeletionReason` |
 | `config` | 認証が必要な範囲や定期処理を設定する。 | `SecurityConfig`、`SchedulingConfig` |
 | `security` | 認証処理とログイン中の利用者情報を扱う。 | `LoginUser`、`LoginUserDetailsService` |
 | `exception` | 業務上のエラーを表し、API用のエラー応答に変換する。 | `BusinessException`、`ApiExceptionHandler` |
@@ -64,6 +67,9 @@ classDiagram
     MemoController --> MemoService : 更新を依頼
     MemoService --> TagService : タグを変更
     MemoService --> MemoRepository : 検索と保存
+    TagService --> TagRepository : 本人のタグを確認
+    TagService --> MemoTagRepository : タグの関連を更新
+    MemoTagRepository ..> MemoTag : 読み書き
     MemoRepository ..> Memo : 読み書き
     MemoService ..> UpdateResponse : 結果を作成
 ```
