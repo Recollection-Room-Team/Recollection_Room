@@ -18,6 +18,7 @@
 | 12 | diary_reward_contents | 月ごとの日記達成報酬の内容を管理する |
 | 13 | diary_reward_unlocks | ユーザーごとの報酬解放状況を管理する |
 | 14 | diary_archive_unlocks | ユーザーごとのアーカイブ解放状況を管理する |
+| 15 | diary_memory_views | ユーザーごとの過去の想起表示履歴を管理する |
 
 ## 2. テーブル詳細
 
@@ -58,6 +59,7 @@
 **制約・補足**
 
 - `auto_delete_confirmation_mode` は `AUTO` または `CONFIRM` のいずれかとする。
+- 確認モード（おまかせ／確認する）は利用者ごとの全体設定のみとし、メモは本設定を参照する。
 - ユーザー登録時に初期設定を作成する。
 - 初期設定は「おまかせ（AUTO）」とする。
 - 設定変更はユーザーごとに保存する。
@@ -99,17 +101,21 @@
 | 6 | auto_delete_days | INTEGER | 可 |  |  |  | NULL | 自動削除までの日数（1日／3日） |
 | 7 | countdown_started_at | TIMESTAMP | 可 |  |  |  | NULL | 自動削除のカウント開始日時 |
 | 8 | delete_expires_at | TIMESTAMP | 可 |  |  |  | NULL | 自動削除期限 |
-| 9 | confirmation_mode | VARCHAR(20) | 可 |  |  |  | NULL | 個別の削除確認方法（AUTO／CONFIRM） |
-| 10 | confirmation_status | VARCHAR(30) | 不可 |  |  |  | 'NOT_REQUIRED' | 削除確認状態 |
+| 9 | confirmation_status | VARCHAR(30) | 不可 |  |  |  | 'NOT_REQUIRED' | 削除確認状態 |
+| 10 | deletion_reason | VARCHAR(20) | 可 |  |  |  | NULL | 削除理由（AUTO_DELETE／MANUAL_DELETE／CONFIRM_DELETE） |
 | 11 | deleted_at | TIMESTAMP | 可 |  |  |  | NULL | ゴミ箱への移動日時 |
 | 12 | trash_expires_at | TIMESTAMP | 可 |  |  |  | NULL | ゴミ箱の保存期限 |
-| 13 | created_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 作成日時 |
-| 14 | updated_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 更新日時 |
+| 13 | purge_requested_at | TIMESTAMP | 可 |  |  |  | NULL | 完全削除処理の開始日時 |
+| 14 | created_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 作成日時 |
+| 15 | updated_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 更新日時 |
+| 16 | version | BIGINT | 不可 |  |  |  | 0 | 更新回数を管理するバージョン番号。楽観的ロックに使用する。 |
 
 **制約・補足**
 
 - `memo_type` は `PERMANENT` または `AUTO_DELETE` とする。
-- `auto_delete_days` は1または3とする。
+- メモごとに設定できる項目は自動削除のON・OFFおよび削除期間（24時間・72時間）とし、メモごとの個別確認モードは設けない。
+- 削除前の確認方法は、期限切れ処理時点の `user_settings.auto_delete_confirmation_mode` を参照する。
+- `auto_delete_days` は1または3とする（外部IFの `durationHours`（24時間／72時間）と対応させる）。
 - 永続メモの場合、自動削除に関するカラムはNULLとする。
 - 自動削除メモの場合、カウント開始日時と削除期限を設定する。
 - 自動削除のカウント開始日時は、自動削除が有効な状態でメモの編集画面を離れた時点とする。
@@ -117,13 +123,23 @@
 - 既に自動削除が設定されているメモを再編集した場合、カウント開始日時および削除期限は変更しない。
 - 削除期限は、カウント開始日時に設定期間（24時間または72時間）を加算して算出する。
 - 自動削除期間を変更する場合は、一度自動削除を解除してから再設定する。
-- `confirmation_mode` がNULLの場合は、ユーザー設定の確認方法を適用する。
-- `confirmation_status` は `NOT_REQUIRED`、`PENDING`、`CONFIRMED_KEEP`、`CONFIRMED_DELETE` のいずれかとする。
+- `confirmation_status` は `NOT_REQUIRED`（確認不要）、`PENDING`（確認待ち）、`CONFIRMED_KEEP`（残すことを確認済み）、`CONFIRMED_DELETE`（削除することを確認済み）のいずれかとする。
+- 「確認する」モードの場合、既に削除期限に到達している未回答メモをメモ側ホーム画面を開いた際にまとめて確認する（期限到達前は対象外、前日以前も対象、回答確定まではゴミ箱へ移動せず通常の一覧・詳細から除外）。
+- 期限切れメモへの「残す」「消す」は全件の回答がそろった時点でまとめて自動確定する（別途確定ボタンなし、途中離脱時は未確定として次回全件再表示）。
+- `deletion_reason` はゴミ箱移動時に設定し、復元時にはNULLに戻す（`AUTO_DELETE`：おまかせによる自動削除、`MANUAL_DELETE`：利用者による手動削除、`CONFIRM_DELETE`：確認画面で「消す」を選択した場合、NULL：ゴミ箱に移動していない状態）。別端末削除後に「残す」を選択した場合は、`AUTO_DELETE` のみ永続メモとして復元し、`MANUAL_DELETE` は復元せず削除済み通知、完全削除済みは復元不可通知とする。「おまかせ」変更でゴミ箱移動済みのメモに「消す」を選択した場合は処理済みとして扱う。
+- `purge_requested_at` はNULLを完全削除未開始、日時設定を完全削除処理中とする。完全削除処理中のデータは復元不可とし、関連画像の削除完了後に物理削除する。サーバー再起動後も完全削除処理を再開できるようにする。画像単体の削除時には設定しない。
 - 自動削除を解除した場合、`memo_type` を `PERMANENT` に戻し、`auto_delete_days`、`countdown_started_at`、`delete_expires_at` をNULLにする。
 - 削除対象のメモは論理削除とし、ゴミ箱で30日間保持する。
+- ゴミ箱からの復元は個別復元および複数選択による一括復元の両方に対応する。
 - ゴミ箱から復元した自動削除メモは永続メモとして扱い、自動削除に関する情報をクリアする。
 - 本文が空欄で画像のみのメモは保存不可とする。
 - `user_id` と `memo_id` の組み合わせに複合UNIQUE制約を設定する。
+- 新規作成時は0を設定する。
+- `version` はJPAの `@Version` によって管理し、JPAによる更新時にアプリケーション側で重複して加算しない。
+- タグの付け替えのみの更新や、論理削除・復元を伴う変更でも、古い編集要求を検出できるようにする。
+- 更新処理はDB上の現在のversionとリクエストのversionが一致する場合のみ実行する。
+- 不一致の場合は更新せず409を返す。
+- versionの更新は本文の更新と同一トランザクションで行う。
 
 ### 2-5. tags（タグ）
 
@@ -172,17 +188,23 @@
 | 5 | display_order | INTEGER | 不可 |  |  |  | 0 | 表示順 |
 | 6 | deleted_at | TIMESTAMP | 可 |  |  |  | NULL | ゴミ箱への移動日時 |
 | 7 | trash_expires_at | TIMESTAMP | 可 |  |  |  | NULL | ゴミ箱の保存期限 |
-| 8 | created_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 作成日時 |
-| 9 | updated_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 更新日時 |
+| 8 | purge_requested_at | TIMESTAMP | 可 |  |  |  | NULL | 完全削除処理の開始日時 |
+| 9 | created_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 作成日時 |
+| 10 | updated_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 更新日時 |
 
 **制約・補足**
 
 - `book_type` は `MAIN` または `SUB` とする。
+- `user_id` と `diary_book_id` の組み合わせに複合UNIQUE制約を設定する（`diary_entries` からの複合外部キー参照用）。
 - ユーザーごとにメイン日記は1件のみ作成できる。
 - メイン日記は削除不可とする。
 - サブ日記名は同一ユーザー内で重複不可とする。
-- サブ日記を削除した場合、所属する日記記事もゴミ箱へ移動する。
+- サブ日記削除時には、フォルダおよび所属する未削除の記事に対して、同一の削除日時・ゴミ箱保存期限を設定する。
+- フォルダ削除に伴ってゴミ箱へ移動した記事のみ、`deleted_with_book` をTRUEに設定する。
+- 既に個別削除されている記事の `deleted_at`・`trash_expires_at`・`deleted_with_book` は変更しない。
+- `purge_requested_at` はNULLを完全削除未開始、日時設定を完全削除処理中とする。完全削除処理中のデータは復元不可とし、関連画像の削除完了後に物理削除する。サーバー再起動後も完全削除処理を再開できるようにする。画像単体の削除時には設定しない。
 - ゴミ箱に移動したサブ日記は30日間保持する。
+- ゴミ箱からの復元は個別復元および複数選択による一括復元の両方に対応する（サブ日記フォルダ復元時は `deleted_with_book` がTRUEの記事のみ復元し、内部記事・画像一括復元は別処理）。
 - メイン日記が1件のみとなる制約は、PostgreSQLの部分UNIQUEインデックスで設定する。
 - サブ日記名の重複チェックは、削除されていないサブ日記を対象とする。
 
@@ -200,19 +222,34 @@
 | 6 | deleted_at | TIMESTAMP | 可 |  |  |  | NULL | ゴミ箱への移動日時 |
 | 7 | trash_expires_at | TIMESTAMP | 可 |  |  |  | NULL | ゴミ箱の保存期限 |
 | 8 | deleted_with_book | BOOLEAN | 不可 |  |  |  | FALSE | サブ日記削除に伴う削除かどうか |
-| 9 | created_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 作成日時 |
-| 10 | updated_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 更新日時 |
+| 9 | purge_requested_at | TIMESTAMP | 可 |  |  |  | NULL | 完全削除処理の開始日時 |
+| 10 | created_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 作成日時 |
+| 11 | updated_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 更新日時 |
+| 12 | version | BIGINT | 不可 |  |  |  | 0 | 更新回数を管理するバージョン番号。楽観的ロックに使用する。 |
 
 **制約・補足**
 
 - `user_id` と `diary_book_id` の複合外部キーを設定し、異なるユーザーの日記帳に記事を登録できないようにする。
-- メイン日記の記事は削除不可とする。
+- `user_id` と `diary_entry_id` の組み合わせに複合UNIQUE制約を設定する（`attachments` からの複合外部キー参照用）。
+- メイン日記の記事は個別にゴミ箱へ移動できる。
+- メイン日記の記事は30日間ゴミ箱で保持する。
+- メイン日記の記事は復元・完全削除できる。
 - サブ日記の記事を個別に削除した場合、`deleted_with_book` はFALSEとする。
 - サブ日記の削除に伴って記事を削除した場合、`deleted_with_book` はTRUEとする。
-- サブ日記を復元した場合、`deleted_with_book` がTRUEの記事も復元する。
+- サブ日記削除時には、フォルダおよび所属する未削除の記事に対して、同一の削除日時・ゴミ箱保存期限を設定する。
+- 既に個別削除されている記事の `deleted_at`・`trash_expires_at`・`deleted_with_book` は変更しない。
+- `purge_requested_at` はNULLを完全削除未開始、日時設定を完全削除処理中とする。完全削除処理中のデータは復元不可とし、関連画像の削除完了後に物理削除する。サーバー再起動後も完全削除処理を再開できるようにする。画像単体の削除時には設定しない。
+- サブ日記を復元した場合、`deleted_with_book` がTRUEの記事のみ復元する。
 - 個別に削除した記事は、サブ日記の復元だけでは復元しない。
 - ゴミ箱に移動した記事は30日間保持する。
+- ゴミ箱からの復元は個別復元および複数選択による一括復元の両方に対応する。
 - 本文が空欄で画像のみの日記記事は保存不可とする。
+- 新規作成時は0を設定する。
+- `version` はJPAの `@Version` によって管理し、JPAによる更新時にアプリケーション側で重複して加算しない。
+- タグの付け替えのみの更新や、論理削除・復元を伴う変更でも、古い編集要求を検出できるようにする。
+- 更新処理はDB上の現在のversionとリクエストのversionが一致する場合のみ実行する。
+- 不一致の場合は更新せず409を返す。
+- versionの更新は本文の更新と同一トランザクションで行う。
 
 ### 2-9. diary_record_days（日記記録日）
 
@@ -227,9 +264,10 @@
 
 **制約・補足**
 
+- 記録日数の加算対象はメイン日記・サブ日記の記事新規作成のみとし、既存記事の編集、サブ日記フォルダの新規作成、古紙の投稿は加算対象外とする。
 - 同一ユーザーが同じ日に複数回日記を作成しても、記録日は1日として扱う。
 - 記録日は日本時間を基準として管理する。
-- 日記記事を削除しても記録日は削除しない。
+- 日記記事を削除しても獲得済みの記録日数は減算しない。
 - 月ごとの記録日数は、本テーブルの記録日から集計する。
 - `user_id` と `record_date` の組み合わせに複合UNIQUE制約を設定する。
 
@@ -256,12 +294,15 @@
 **制約・補足**
 
 - `memo_id` と `diary_entry_id` は、どちらか一方のみNULL以外とする。
-- `user_id` を含む複合外部キーを設定し、添付画像と添付先の所有者が一致するようにする。
+- API-044で登録する画像は、必ず既存のメモまたは日記記事に紐付ける。
+- `user_id` を含む複合外部キーを設定し、添付画像と添付先の所有者が一致するようにする（参照先として `memos(user_id, memo_id)` および `diary_entries(user_id, diary_entry_id)` の複合UNIQUE制約を利用する）。
 - 添付可能な形式はJPEG、PNG、GIF、WebPとする。
 - HEIC形式の画像はJPEG形式に変換して保存する。
 - 画像1枚あたりの容量上限は10MBとする。
-- 画像ファイル本体はDB内ではなく、外部ストレージに保存する。
+- 画像ファイル本体はDB内ではなく、サーバーのローカルファイルシステム（プロジェクト直下の `uploads/images/` 配下：メモ `uploads/images/memo/`、メイン日記 `uploads/images/diary/`、サブ日記 `uploads/images/sub-diary/`）に保存する。外部クラウドストレージ（AWS S3等）は使用しない。
+- 画像保存先は静的ファイルの公開対象から除外し、取得時は認証状態および所有者を確認する。
 - `file_delete_status` は `ACTIVE`、`PENDING`、`FAILED` のいずれかとする。
+- API-046で画像を削除した場合、DBレコードを即座に削除するのではなく、`file_delete_status` を利用してファイル削除の完了を管理する。
 - 画像削除時は削除状態を管理し、削除に失敗した場合は自動的に再試行する。
 - 削除が完了するまでは添付画像情報をDBに保持する。
 - 添付先のメモ・日記記事は、紐づく画像ファイルの削除が完了するまで物理削除しない。
@@ -348,3 +389,20 @@
 - アーカイブの解放はユーザーごとに1回のみとする。
 - 解放後は、当月より前の公開済みの全ての月のアーカイブを閲覧できる。
 - 一度解放したアーカイブは、日記記事を削除しても解放状態を維持する。
+
+### 2-15. diary_memory_views（過去の想起表示履歴）
+
+ユーザーごとの過去の想起を表示した日付を管理する。
+
+| No. | カラム名 | データ型 | NULL許可 | 主キー | 外部キー | UNIQUE制約 | デフォルト値 | 説明 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | diary_memory_view_id | BIGINT | 不可 | ○ |  |  | IDENTITY | 想起表示履歴ID |
+| 2 | user_id | BIGINT | 不可 |  | users.user_id |  |  | ユーザーID |
+| 3 | viewed_date | DATE | 不可 |  |  |  |  | 想起を表示した日付 |
+| 4 | created_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 表示日時 |
+
+**制約・補足**
+
+- `user_id` と `viewed_date` の組み合わせにUNIQUE制約を設定する。
+- 同じユーザーが同じ日に複数回表示できないようにする。
+- 表示済みかどうかは日本時間を基準に判定する。
