@@ -9,15 +9,16 @@
 | 3 | FR-07 | 画像添付（アップロード・削除） | 外部ストレージへのファイル保存・削除と `attachments` テーブルの状態管理（再試行含む）を整合させる。 |
 | 4 | FR-08 | メモ作成・編集（自動保存） | メモ本文の保存と楽観ロック（`version`）による競合検知を行う。 |
 | 5 | FR-09 | メモの手動削除 | メモの論理削除時に削除日時・保存期限・削除理由（`MANUAL_DELETE`）を同一トランザクションで設定する。 |
-| 6 | FR-10 | メモのゴミ箱・復元／完全削除 | ゴミ箱からの復元（永続化・`deletion_reason` クリア）および物理削除（関連タグ・添付画像の非同期削除連携含む）を行う。 |
+| 6 | FR-10 | メモのゴミ箱・復元／完全削除 | `purge_requested_at` を用いた完全削除開始・復元整合性確保、ゴミ箱からの復元（永続化・`deletion_reason` クリア）および物理削除を行う。 |
 | 7 | FR-11 | 自動削除メモ（カウント開始・解除・期限到達） | 編集画面離脱時のカウント開始・更新、自動削除解除による永続メモ化、および期限到達時の全体設定に応じた状態遷移を行う。 |
-| 8 | FR-12 | 自動削除前の確認 | 対象メモID集合の一致確認・再検証のうえ、「残す」「消す」の回答確定および `deletion_reason`・`confirmation_status` に応じた状態遷移を行う。 |
+| 8 | FR-12 | 自動削除前の確認 | 対象メモID集合の一致確認・再検証のうえ、「残す」「消す」の回答確定および `deletion_reason`・`confirmation_status`・`purge_requested_at` に応じた状態遷移を行う。 |
 | 9 | FR-13 | 確認モード切り替え | ユーザー設定行の先行ロック・更新と、`CONFIRM→AUTO` 変更時の期限切れ自動削除メモのゴミ箱移動（`AUTO_DELETE`）を行う。 |
 | 10 | FR-15 | タグ分類 | メモへのタグ紐付けの追加・変更（差分更新）、およびタグ自体の削除を行う。 |
 | 11 | FR-17 | 日記作成・編集（自動保存） | 日記記事の保存（削除済みガード・複合FK整合）と同時に、JST基準の記録日・当月報酬・過去アーカイブの解放判定と登録を行う。 |
-| 12 | FR-18 | 日記の手動削除 | サブ日記（`book_type = 'SUB'`）の論理削除時に、所属する未削除記事も一括でゴミ箱へ移動する。 |
-| 13 | FR-19 | 日記のゴミ箱・復元／完全削除 | サブ日記の復元（`deleted_with_book = TRUE` の記事のみ復元）および物理削除（添付画像の非同期削除連携含む）を行う。 |
-| 14 | FR-27 | 古紙の一括削除 | 対象ユーザーの投稿済み古紙レコードを全件物理削除する。 |
+| 12 | FR-18 | 日記の手動削除 | サブ日記（`book_type = 'SUB'`）およびメイン・サブ日記記事単体の論理削除（`deleted_with_book` 制御）を行う。 |
+| 13 | FR-19 | 日記のゴミ箱・復元／完全削除 | サブ日記およびメイン・サブ日記記事単体の復元・完全削除（`purge_requested_at` と `deleted_with_book` に基づく整合性確保）を行う。 |
+| 14 | FR-25 | 古紙の自動削除 | 投稿から24時間経過した古紙を `discarded_papers` から直接物理削除する。 |
+| 15 | FR-27 | 古紙の一括削除 | 対象ユーザーの投稿済み古紙レコードを全件物理削除する。 |
 
 ---
 
@@ -50,10 +51,16 @@
   2. 外部ストレージへ画像ファイルを保存する。
   3. 親レコード（`memos` または `diary_entries`）を行ロック（`FOR UPDATE`）して枚数上限を再確認し、`attachments` へメタデータ（`file_delete_status = 'ACTIVE'`）をINSERTする。
 
-- **【画像個別削除時】**
-  1. `attachments` の対象レコードを `file_delete_status = 'PENDING'`、`delete_requested_at = NOW()` にUPDATEする。
+- **【画像個別削除時（API-046）】**
+  1. `attachments` の対象レコードを `file_delete_status = 'PENDING'`、`delete_requested_at = NOW()` にUPDATEする（添付先の `purge_requested_at` は設定しない）。
   2. トランザクション外（非同期ワーカー）で外部ストレージ上のファイルを削除する。
   3. 削除成功後、`attachments` レコードを物理削除する。失敗時は `file_delete_status = 'FAILED'`、`delete_retry_count = delete_retry_count + 1`、`next_delete_retry_at` を設定して再試行対象とする。
+  4. 画像単体削除時は添付先（`memos` / `diary_books` / `diary_entries`）を物理削除しない。
+
+- **【画像削除完了後・サーバー再起動時】**
+  1. 関連画像の削除完了後は、添付先に `purge_requested_at` が設定されており、かつ削除対象の関連画像が残っていない場合のみ添付先を物理削除する。
+  2. サブ日記フォルダ（`diary_books`）の場合は、配下の記事を物理削除した後にフォルダを物理削除する。
+  3. サーバー再起動後も `purge_requested_at` を参照し、未完了の完全削除処理を再開する。
 
 ### 2-4. FR-08：メモ作成・編集（自動保存）
 
@@ -71,8 +78,12 @@
 
 ### 2-6. FR-10：メモのゴミ箱・復元／完全削除
 
-- **【復元時】**
-  1. 対象メモ（`deleted_at IS NOT NULL` かつ保存期限内）を取得する。
+- **【復元時（個別復元・一括復元に共通）】**
+  1. 対象メモを行ロック（`SELECT ... FOR UPDATE`）し、以下の条件を確認する。
+     - ログインユーザー本人のデータである。
+     - ゴミ箱に存在する（`deleted_at IS NOT NULL`）。
+     - 保存期限内である（`trash_expires_at > NOW()`）。
+     - `purge_requested_at IS NULL` である。
   2. 同一トランザクション内で以下を更新する。
      - `memo_type = 'PERMANENT'`
      - `deleted_at = NULL`
@@ -83,10 +94,12 @@
      - `delete_expires_at = NULL`
      - `confirmation_status = 'NOT_REQUIRED'`
 
-- **【完全削除（物理削除）時】**
-  1. 対象メモに紐づく `attachments` の状態を確認する。
-  2. 削除未完了の添付画像（`file_delete_status IN ('ACTIVE', 'PENDING', 'FAILED')`）が存在する場合、外部ストレージ削除要求として `file_delete_status = 'PENDING'`、`delete_requested_at = NOW()` に更新し、物理削除は保留する。
-  3. 削除未完了の `attachments` レコードが存在しない（ストレージ削除完了後に `attachments` 行が削除済みである）メモのみ、`memo_tags` と `memos` を物理削除する。
+- **【完全削除（物理削除）開始時】**
+  1. 対象メモを行ロック（`SELECT ... FOR UPDATE`）する。
+  2. 所有者・削除状態を再確認し、既に復元されているデータ（`deleted_at IS NULL`）は削除対象から除外する。
+  3. 同一トランザクション内で `purge_requested_at = NOW()` を設定する。
+  4. 関連画像を削除待ち（`file_delete_status = 'PENDING'`、`delete_requested_at = NOW()`）に更新する。画像が存在しない場合は、同一トランザクション内で `memo_tags` と `memos` の物理削除を完了してよい。
+  5. コミットする。画像削除完了後の添付先物理削除は 2-3 の手順に従う。
 
 ### 2-7. FR-11：自動削除メモ（カウント開始・更新・解除・期限到達）
 
@@ -108,12 +121,12 @@
 ### 2-8. FR-12：自動削除前の確認
 
 1. 確認画面で提示した対象メモIDの集合と、ユーザーが「残す」「消す」を回答したメモIDの集合が一致することを確認する（不一致時は確定せずエラー返却）。
-2. 対象 `memos` を主キー昇順で `SELECT ... FOR UPDATE` によりロックし、最新の状態・`deletion_reason`・保持期限（`trash_expires_at`）・完全削除開始状態（`purge_requested_at`）を再確認する。
+2. 対象 `memos` を主キー昇順で `SELECT ... FOR UPDATE` によりロックし、所有者・最新の状態・`deletion_reason`・保持期限（`trash_expires_at`）・完全削除開始状態（`purge_requested_at`）を再確認する。
 3. 「残す」選択メモ：再確認した状態に応じて以下のように処理する。
    - 回答待ち（`PENDING`・未削除）：`memo_type = 'PERMANENT'`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`deletion_reason = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
-   - `AUTO_DELETE` による削除済み（復元可能期間内かつ完全削除未開始）：永続メモとして復元し、`memo_type = 'PERMANENT'`、`deleted_at = NULL`、`trash_expires_at = NULL`、`deletion_reason = NULL`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
+   - `AUTO_DELETE` による削除済み（ゴミ箱存在・保存期限内・`purge_requested_at IS NULL`）：永続メモとして復元し、`memo_type = 'PERMANENT'`、`deleted_at = NULL`、`trash_expires_at = NULL`、`deletion_reason = NULL`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
    - `MANUAL_DELETE` による削除済み：復元せず、削除済みである旨を通知する。
-   - 完全削除済み・完全削除処理中：復元しない（復元不可である旨を通知する）。
+   - 完全削除済み・完全削除処理中（`purge_requested_at IS NOT NULL`）：復元しない（復元不可である旨を通知する）。
 4. 「消す」選択メモ：再確認した状態に応じて以下のように処理する。
    - 未削除（`deleted_at IS NULL`）：同一トランザクション内で `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deletion_reason = 'CONFIRM_DELETE'`、`confirmation_status = 'CONFIRMED_DELETE'` に更新する。
    - 既に `AUTO_DELETE` によってゴミ箱へ移動済み：処理済みとして扱い、`deleted_at`、`trash_expires_at`、`deletion_reason` は変更しない（`confirmation_status` は必要に応じて `CONFIRMED_DELETE` へ同期するか、対象外として据え置く）。
@@ -145,24 +158,41 @@
 
 ※ユーザー単位の排他制御により、同一ユーザーの複数端末から同時に日記が作成された場合でも、記録日数の集計と報酬・アーカイブの解放判定が順番に実行されることを保証する。
 
-### 2-12. FR-18：日記の手動削除（サブ日記削除）
+### 2-12. FR-18：日記の手動削除（サブ日記削除・記事単体削除）
 
-1. 対象日記帳が `book_type = 'SUB'` かつ `deleted_at IS NULL` であることを確認する（`MAIN` はアプリ層・DB境界ともに拒否）。
-2. `diary_books` を論理削除（`deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`）する。
-3. 所属する `diary_entries` のうち `deleted_at IS NULL` の記事を一括で論理削除し、`deleted_with_book = TRUE` を設定する（個別削除済み記事は対象外）。
+- **【サブ日記フォルダ削除】**
+  1. 対象日記帳が `book_type = 'SUB'` かつ `deleted_at IS NULL` であることを確認する（`MAIN` はアプリ層・DB境界ともに拒否）。
+  2. `diary_books` を論理削除（`deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`）する。
+  3. 所属する `diary_entries` のうち `deleted_at IS NULL` の記事を一括で論理削除し、`deleted_with_book = TRUE` を設定する（既に個別削除されている記事の `deleted_at`・`trash_expires_at`・`deleted_with_book` は変更しない）。
+
+- **【日記記事単体削除（メイン日記・サブ日記共通）】**
+  1. 対象記事の所有者および `deleted_at IS NULL` を確認する。
+  2. `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deleted_with_book = FALSE` を更新する。
 
 ### 2-13. FR-19：日記のゴミ箱・復元／完全削除
 
-- **【サブ日記の復元時】**
-  1. `diary_books` の `deleted_at`、`trash_expires_at` をNULLに戻す。
-  2. 所属する `diary_entries` のうち `deleted_with_book = TRUE` の記事のみ `deleted_at = NULL`、`trash_expires_at = NULL`、`deleted_with_book = FALSE` に戻す。
+- **【サブ日記フォルダの復元時（個別復元・一括復元に共通）】**
+  1. `diary_books` 行をロックし、所有者・ゴミ箱存在・保存期限内・`purge_requested_at IS NULL` を確認する。
+  2. `diary_books` の `deleted_at`、`trash_expires_at` をNULLに戻す。
+  3. 所属する `diary_entries` のうち `deleted_with_book = TRUE` の記事のみ `deleted_at = NULL`、`trash_expires_at = NULL`、`deleted_with_book = FALSE` に戻す（個別削除済み記事は対象外）。
 
-- **【完全削除（物理削除）時】**
-  1. 対象記事（サブ日記の場合は配下全記事）に紐づく `attachments` の状態を確認する。
-  2. 削除未完了の添付画像（`file_delete_status IN ('ACTIVE', 'PENDING', 'FAILED')`）が存在する場合、`file_delete_status = 'PENDING'`、`delete_requested_at = NOW()` に更新し、物理削除は保留する。
-  3. 削除未完了の `attachments` レコードが存在しない記事のみ `diary_entries` を物理削除し、配下記事がなくなったサブ日記を `diary_books` から物理削除する。
+- **【日記記事単体の復元時（メイン日記・サブ日記共通）】**
+  1. 対象 `diary_entries` 行をロックし、所有者・ゴミ箱存在・保存期限内・`purge_requested_at IS NULL` を確認する。
+  2. サブ日記内の記事については、親 `diary_books` 行もロックし、削除状態（`deleted_at IS NULL`）および `purge_requested_at IS NULL` を確認する。
+  3. `deleted_at = NULL`、`trash_expires_at = NULL`、`deleted_with_book = FALSE` に更新する。
 
-### 2-14. FR-27：古紙の一括削除
+- **【完全削除（物理削除）開始時（フォルダ・記事単体共通）】**
+  1. 対象記事（サブ日記の場合はフォルダおよび配下全記事）を行ロック（`SELECT ... FOR UPDATE`）する。
+  2. 所有者・削除状態を再確認し、既に復元されているデータは削除対象から除外する。
+  3. 同一トランザクション内で `purge_requested_at = NOW()` を設定する。
+  4. 関連画像を削除待ち（`file_delete_status = 'PENDING'`、`delete_requested_at = NOW()`）に更新する。画像が存在しない場合は、同一トランザクション内で物理削除を完了してよい（サブ日記フォルダは配下記事を物理削除後にフォルダを削除）。
+  5. コミットする。画像削除完了後の添付先物理削除は 2-3 の手順に従う。
+
+### 2-14. FR-25：古紙の自動削除
+
+1. 投稿から24時間経過した古紙を対象に、`discarded_papers` から直接物理削除する（画像添付非対応のため 2-3 の2段階画像削除フローは適用しない）。
+
+### 2-15. FR-27：古紙の一括削除
 
 1. 認証済みユーザーの `user_id` を条件に、`discarded_papers` テーブルから全レコードを一括で物理削除する。
 
@@ -177,14 +207,15 @@
 | FR-07 | 外部ストレージI/O外・親行ロック後の `attachments` 操作直前 | `attachments`（INSERT / UPDATE / DELETE） | COMMIT。アップロード失敗時は補償として外部ストレージの孤児ファイルを削除。 | DBエラー、制約違反、例外発生時（削除失敗時は別TXで `FAILED` 更新）。 | 400 Bad Request（形式・容量・4枚上限超過） / 500 |
 | FR-08 | `memos` へのINSERTまたはUPDATE実行直前 | `memos`（INSERT / UPDATE） | COMMITし、最新の `version` を返却。 | DBエラー、例外発生時。 | 409 Conflict（競合） / 404 Not Found（削除済み等） |
 | FR-09 | 手動削除のDB更新開始直前 | `memos`（UPDATE: `deleted_at`、`trash_expires_at`、`deletion_reason = 'MANUAL_DELETE'`） | COMMIT。 | DBエラー、例外発生時。 | 404 Not Found |
-| FR-10 | 復元または物理削除のDB更新開始直前 | 復元：`memos`（UPDATE: 永続化・`deletion_reason = NULL`）<br>完全削除（未完了画像あり）：`attachments`（UPDATE）<br>完全削除（完了済・画像なし）：`memo_tags`、`memos`（DELETE） | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（画像削除待ちで物理削除不可） |
+| FR-10 | 対象行ロック取得直前 | 復元：`memos`（UPDATE: 永続化・`deletion_reason = NULL`）<br>完全削除開始：`memos`（UPDATE: `purge_requested_at`）、`attachments`（UPDATE: `PENDING`）または画像なし時 `memo_tags`/`memos`（DELETE） | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（完全削除中・復元不可） |
 | FR-11 | カウント開始・更新・解除または期限到達処理のDB更新開始直前 | `user_settings`（SELECT FOR UPDATE ※期限到達時）、`memos`（UPDATE: 種別・期限・状態・`deletion_reason`） | COMMITし、更新後状態を返却。 | DBエラー、例外発生時。 | 400 Bad Request / 404 Not Found |
 | FR-12 | 対象メモID集合の一致確認後、行ロック取得直前 | `memos`（UPDATE: 永続化/論理削除、`deletion_reason`、`confirmation_status`） | 全対象メモ反映後にCOMMITし、確認画面を閉じる。 | 一部でもDBエラー・例外が発生した場合。 | 400 Bad Request（対象集合不一致） / 409 Conflict / 500 Internal Server Error |
 | FR-13 | `user_settings` 行ロック取得直前 | `user_settings`（SELECT FOR UPDATE / UPDATE）、`memos`（UPDATE ※CONFIRM→AUTO時のみ、`deletion_reason = 'AUTO_DELETE'`） | COMMITし、設定変更完了を返却。 | DBエラー、例外発生時。 | 400 Bad Request / 500 Internal Server Error |
 | FR-15 | `memo_tags` / `tags` 更新開始直前 | 紐付け：`memo_tags`（DELETE/INSERT）<br>削除：`memo_tags`、`tags`（DELETE） | COMMIT。 | 複合FK違反、DBエラー、例外発生時。 | 400 Bad Request / 404 Not Found |
 | FR-17 | 対象ユーザーの `users` 行ロック取得直前 | `users`（SELECT FOR UPDATE）、`diary_entries`（INSERT/UPDATE）、`diary_record_days`、`diary_reward_unlocks`、`diary_archive_unlocks`（INSERT） | COMMITし、新規解放された報酬・アーカイブ情報を返却。 | DBエラー、制約違反、例外発生時。 | 409 Conflict（競合） / 403 Forbidden（対象外日記帳） |
-| FR-18 | サブ日記の論理削除開始直前 | `diary_books`（UPDATE）、`diary_entries`（UPDATE） | COMMIT。 | DBエラー、例外発生時。 | 400 Bad Request（MAIN削除不可） / 404 Not Found |
-| FR-19 | 復元または完全削除のDB更新開始直前 | 復元：`diary_books`、`diary_entries`（UPDATE）<br>完全削除（未完了画像あり）：`attachments`（UPDATE）<br>完全削除（完了済・画像なし）：`diary_entries`、`diary_books`（DELETE） | COMMIT。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（画像削除待ちで物理削除不可） |
+| FR-18 | サブ日記または記事単体の論理削除開始直前 | `diary_books`（UPDATE）、`diary_entries`（UPDATE: `deleted_with_book` 制御） | COMMIT。 | DBエラー、例外発生時。 | 400 Bad Request（MAIN削除不可） / 404 Not Found |
+| FR-19 | 対象行ロック取得直前 | 復元：`diary_books`、`diary_entries`（UPDATE）<br>完全削除開始：`diary_books` / `diary_entries`（UPDATE: `purge_requested_at`）、`attachments`（UPDATE: `PENDING`）または画像なし時 DELETE | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（完全削除中・復元不可） |
+| FR-25 | 古紙期限切れバッチのDELETE実行直前 | `discarded_papers`（DELETE: 24時間経過分） | COMMIT。 | DBエラー、例外発生時。 | 500 Internal Server Error |
 | FR-27 | `discarded_papers` DELETE実行直前 | `discarded_papers`（DELETE） | COMMITし、削除完了を返却。 | DBエラー、例外発生時。 | 500 Internal Server Error |
 
 ---
@@ -194,17 +225,18 @@
 - **FR-01**：`パスワードハッシュ化(TX外)` → `[BEGIN]` → `メールアドレス重複チェック` → `users INSERT` → `user_settings INSERT` → `diary_books(MAIN) INSERT` → `[COMMIT]` → `セッション発行`（※例外時：`[ROLLBACK]`、UNIQUE制約違反時：409 Conflict）
 - **FR-02**：`認証検証` → `[BEGIN]` → `users UPDATE(last_login_at)` → `[COMMIT]` → `台詞判定/セッション発行`（※例外時：`[ROLLBACK]`）
 - **FR-07（UP）**：`検証/HEIC変換` → `外部ストレージPUT` → `[BEGIN]` → `親行FOR UPDATE` → `枚数確認` → `attachments INSERT` → `[COMMIT]`（※DB失敗時：`[ROLLBACK]` + `外部ストレージDELETE`）
-- **FR-07（DEL）**：`[BEGIN]` → `attachments UPDATE(PENDING)` → `[COMMIT]` → `非同期ストレージDELETE` → (成功) `attachments DELETE` / (失敗) `FAILED・リトライ更新`
+- **FR-07（DEL）**：`[BEGIN]` → `attachments UPDATE(PENDING)` → `[COMMIT]` → `非同期ストレージDELETE` → (成功) `attachments DELETE` / (失敗) `FAILED・リトライ更新`（※添付先 `purge_requested_at` あり・残画像なし時のみ添付先物理削除）
 - **FR-08**：`[BEGIN]` → `memos UPDATE(id, user_id, deleted_at IS NULL, version)` → `version = version + 1` → `件数確認` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-09**：`[BEGIN]` → `memos UPDATE(deleted_at, trash_expires_at, deletion_reason='MANUAL_DELETE')` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-10**：`[BEGIN]` → `未完了attachments確認` → (あり) `attachments UPDATE(PENDING)` / (なし) `memo_tags DELETE` → `memos DELETE` → `[COMMIT]`（※復元は `memos UPDATE` で `deletion_reason=NULL`・永続化）
+- **FR-10**：`[BEGIN]` → `memos FOR UPDATE` → (復元：`purge_requested_at IS NULL`・期限確認後 `memos UPDATE` / 完全削除：`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし `memo_tags/memos DELETE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-11**：`[BEGIN]` → (期限到達時) `user_settings FOR UPDATE` → `AUTO/CONFIRM分岐` → `memos UPDATE(AUTO_DELETE/PERMANENT/PENDING/AUTO_DELETEゴミ箱移動)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-12**：`対象ID集合一致確認` → `[BEGIN]` → `対象memos FOR UPDATE(PK昇順)` → `状態・deletion_reason・保持期限・purge再確認` → `残す/消す分岐UPDATE(confirmation_status含む)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-13**：`[BEGIN]` → `user_settings FOR UPDATE & UPDATE` → (CONFIRM→AUTO時) `期限切れ自動削除memosを一括UPDATE(deletion_reason='AUTO_DELETE')` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-15**：`[BEGIN]` → `memo_tags DELETE` → `memo_tags INSERT`（または `tags DELETE`） → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-17**：`[BEGIN]` → `users FOR UPDATE(ユーザー単位の排他制御)` → `diary_books所有権・削除状態確認` → `diary_entries INSERT/UPDATE(deleted_at IS NULL)` → (新規時) `diary_record_days INSERT(JST当日, ON CONFLICT DO NOTHING)` → `JST当月件数SELECT` → (条件達成時) `diary_reward_unlocks INSERT` → (15日達成時) `diary_archive_unlocks INSERT` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-18**：`[BEGIN]` → `diary_books(SUB) UPDATE(論理削除)` → `配下未削除diary_entriesを一括UPDATE(deleted_with_book=TRUE)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-19**：`[BEGIN]` → `diary_books UPDATE(復元)` → `deleted_with_book=TRUEのdiary_entries UPDATE(復元)` → `[COMMIT]`（※完全削除はFR-10準拠）
+- **FR-18**：`[BEGIN]` → (フォルダ：`diary_books(SUB) UPDATE` → 未削除記事 `deleted_with_book=TRUE` / 単体：記事 `deleted_with_book=FALSE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
+- **FR-19**：`[BEGIN]` → `対象行FOR UPDATE(親フォルダ状態・purge確認)` → (復元：`deleted_with_book=TRUE` 記事等復元 / 完全削除：`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし物理削除) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
+- **FR-25**：`[BEGIN]` → `discarded_papers DELETE (created_at <= NOW() - 24h)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-27**：`[BEGIN]` → `discarded_papers DELETE (WHERE user_id = ?)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 
 ---
@@ -221,7 +253,7 @@
 - パスワードハッシュ化、HEIC→JPEG変換、外部ストレージI/OはDBトランザクション外で実行し、ロック保持時間を短縮する。
 
 4. **添付画像の状態管理・枚数上限**
-- 物理削除完了時に `attachments` 行を削除する運用を前提とし、完全削除可否は「`file_delete_status IN ('ACTIVE', 'PENDING', 'FAILED')` のレコードが存在しないこと」で判定する。
+- 物理削除完了時に `attachments` 行を削除する運用を前提とし、完全削除可否は「添付先に `purge_requested_at` が設定され、かつ `file_delete_status IN ('ACTIVE', 'PENDING', 'FAILED')` のレコードが存在しないこと」で判定する。
   - 添付上限4枚はゴミ箱内・削除待ち（`PENDING`/`FAILED`）を含めた紐づき件数でカウントする。
 
 5. **JST基準の月次集計境界**
@@ -232,7 +264,8 @@
   - 確認モードは `user_settings.auto_delete_confirmation_mode` の全体設定のみを適用する。
 
 7. **物理削除バッチ（期限切れ処理）**
-- 30日経過したゴミ箱データや24時間経過した古紙の自動削除バッチも、添付画像の `PENDING` 更新 → ストレージ削除 → `attachments` 行削除 → 親レコード物理削除の2段階フローを踏む。
+- 30日経過したゴミ箱データ（`memos` / `diary_books` / `diary_entries`）は、完全削除開始（`purge_requested_at` 設定・`attachments` の `PENDING` 更新）→ ストレージ削除 → `attachments` 行削除 → 親レコード物理削除のフローを踏む。サーバー再起動後も `purge_requested_at` を参照して未完了処理を再開する。
+- 24時間経過した古紙（`discarded_papers`）は画像添付非対応のため、`discarded_papers` から直接物理削除する。
 
 8. **Spring Bootトランザクション管理方針**
 - Service層の `public` メソッドを基本境界とし、`@Transactional(rollbackFor = Exception.class)` を付与する（既定の `Propagation.REQUIRED` を使用）。
