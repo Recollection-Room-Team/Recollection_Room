@@ -159,7 +159,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| メモ一覧取得 | GET | `/api/v1/memos` | なし | タブの絞り込み条件 | なし | メモID<BR>タイトル<BR>作成日時<BR>更新日時<BR>自動削除状態 | 200 |
+| メモ一覧取得 | GET | `/api/v1/memos` | なし | タブの絞り込み条件 | なし | メモID<BR>タイトル<BR>本文抜粋<BR>作成日時<BR>更新日時<BR>自動削除状態 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
@@ -556,7 +556,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| メイン日記一覧取得 | GET | `/api/v1/diaries` | なし | なし | なし | 日記ID<BR>タイトル<BR>作成日時<BR>更新日時 | 200 |
+| メイン日記一覧取得 | GET | `/api/v1/diaries` | なし | なし | なし | 日記ID<BR>タイトル<BR>本文抜粋<BR>作成日時<BR>更新日時 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
@@ -743,7 +743,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| サブ日記内の日記一覧取得 | GET | `/api/v1/sub-diaries/{subDiaryId}/entries` | subDiaryId | なし | なし | 日記ID<BR>タイトル<BR>作成日時<BR>更新日時 | 200 |
+| サブ日記内の日記一覧取得 | GET | `/api/v1/sub-diaries/{subDiaryId}/entries` | subDiaryId | なし | なし | 日記ID<BR>タイトル<BR>本文抜粋<BR>作成日時<BR>更新日時 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
