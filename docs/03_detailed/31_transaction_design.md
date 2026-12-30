@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | 1 | FR-01 | アカウント登録 | 新規アカウントの作成と同時に、初期設定（確認モード: AUTO）およびメイン日記帳を自動作成する。 |
 | 2 | FR-02 | ログイン（利用日時更新） | 認証成功時に `users.last_login_at` を更新し、管理者くんの台詞判定（3日以上経過等）に利用する。 |
-| 3 | FR-07 | 画像添付（アップロード・削除） | 外部ストレージへのファイル保存・削除と `attachments` テーブルの状態管理（再試行含む）を整合させる。 |
+| 3 | FR-07 | 画像添付（アップロード・削除） | `uploads/images/` へのファイル保存・削除と `attachments` テーブルの状態管理（再試行含む・TX開始地点と検証順序の整合）を行う。 |
 | 4 | FR-08 | メモ作成・編集（自動保存） | API-008・009 のメモ保存（本体・自動削除設定・タグ関連付け/解除）を同一TXで処理し、楽観ロック（`version`）で競合検知を行う。 |
 | 5 | FR-09 | メモの手動削除 | メモの論理削除時に削除日時・保存期限・削除理由（`MANUAL_DELETE`）を同一トランザクションで設定し、版番号整合を維持する。 |
 | 6 | FR-10 | メモのゴミ箱・復元／完全削除 | `purge_requested_at` を用いた完全削除開始・復元整合性確保、ゴミ箱からの復元（永続化・`deletion_reason` クリア・版番号整合）および物理削除を行う。 |
@@ -46,14 +46,26 @@
 
 ### 2-3. FR-07：画像添付（アップロード・削除）
 
-- **【アップロード時】**
-  1. ファイル形式・容量（10MB上限）・枚数上限（4枚上限：ゴミ箱内・削除待ちを含む紐づき件数で判定）を検証し、HEICの場合はJPEGへ変換する。
-  2. 外部ストレージへ画像ファイルを保存する。
-  3. 親レコード（`memos` または `diary_entries`）を行ロック（`FOR UPDATE`）して枚数上限を再確認し、`attachments` へメタデータ（`file_delete_status = 'ACTIVE'`）をINSERTする。
+- **【アップロード時（API-044）】**
+  - **DBトランザクション開始前**
+    1. 添付先のメモまたは日記記事の所有者・状態を確認する。
+    2. 画像の形式・実データを検証する。
+    3. HEIC／HEIFの場合はJPEGへ変換する。
+    4. 保存する画像の容量が10MB以下であることを確認する（HEIC／HEIFは変換後の容量で判定）。
+    5. 画像ファイルをサーバー内の指定保存先（`uploads/images/` 配下：メモ `uploads/images/memo/`、メイン日記 `uploads/images/diary/`、サブ日記 `uploads/images/sub-diary/`）に保存する。
+  - **DBトランザクション内**
+    1. DBトランザクションを開始する。
+    2. 添付先のメモまたは日記記事を行ロック（`FOR UPDATE`）する。
+    3. 所有者・削除状態・期限・完全削除開始状態（`purge_requested_at`）を再確認する。
+    4. 削除待ち（`PENDING`）・削除失敗中（`FAILED`）およびゴミ箱内の画像も含めて添付枚数を再確認する。
+    5. 上限4枚を超えない場合のみ `attachments` へメタデータ（`file_delete_status = 'ACTIVE'`）をINSERTする。
+    6. コミットする。
+  - **DB登録失敗時**
+    - DB更新をロールバックし、今回保存した画像ファイルのみを削除する。
 
 - **【画像個別削除時（API-046）】**
   1. `attachments` の対象レコードを `file_delete_status = 'PENDING'`、`delete_requested_at = NOW()` にUPDATEする（添付先の `purge_requested_at` は設定しない）。
-  2. トランザクション外（非同期ワーカー）で外部ストレージ上のファイルを削除する。
+  2. トランザクション外（非同期ワーカー）で `uploads/images/` 配下のファイルを削除する。
   3. 削除成功後、`attachments` レコードを物理削除する。失敗時は `file_delete_status = 'FAILED'`、`delete_retry_count = delete_retry_count + 1`、`next_delete_retry_at` を設定して再試行対象とする。
   4. 画像単体削除時は添付先（`memos` / `diary_books` / `diary_entries`）を物理削除しない。
 
@@ -206,7 +218,7 @@
 | --- | --- | --- | --- | --- | --- |
 | FR-01 | パスワードハッシュ化完了後、メールアドレス重複チェック直前 | `users`、`user_settings`、`diary_books`（各INSERT） | COMMITし、認証セッションを発行。 | DBエラー、一意制約違反、例外発生時。 | 409 Conflict（メール重複） / 500 Internal Server Error |
 | FR-02 | 認証成功後の `last_login_at` 更新直前 | `users`（UPDATE: `last_login_at`） | COMMITし、台詞判定結果とセッションを返却。 | DBエラー、例外発生時。 | 401 Unauthorized（認証失敗時はDB未更新） / 500 |
-| FR-07 | 外部ストレージI/O外・親行ロック後の `attachments` 操作直前 | `attachments`（INSERT / UPDATE / DELETE） | COMMIT。アップロード失敗時は補償として外部ストレージの孤児ファイルを削除。 | DBエラー、制約違反、例外発生時（削除失敗時は別TXで `FAILED` 更新）。 | 400 Bad Request（形式・容量・4枚上限超過） / 500 |
+| FR-07 | アップロード：親行ロック直前（検証・HEIC変換・10MB判定・`uploads/images/` 保存後）<br>削除：`attachments` 更新直前 | `attachments`（INSERT / UPDATE / DELETE） | COMMIT。アップロード失敗時はロールバックし、今回保存した画像ファイルのみを削除。 | DBエラー、制約違反、4枚上限超過、例外発生時（削除失敗時は別TXで `FAILED` 更新）。 | 400 Bad Request（形式・容量・4枚上限超過） / 500 |
 | FR-08 | `memos` 保存要求の開始直前（API-008・009） | `memos`（INSERT / UPDATE・`version`）、自動削除設定、`memo_tags`（DELETE/INSERT） | COMMITし、最新の `version` を返却。 | DBエラー、楽観ロック競合、タグ関連付け失敗、例外発生時。 | 409 Conflict（競合） / 404 Not Found（削除済み等） |
 | FR-09 | 手動削除のDB更新開始直前 | `memos`（UPDATE: `deleted_at`、`trash_expires_at`、`deletion_reason = 'MANUAL_DELETE'`、版番号整合） | COMMIT。 | DBエラー、例外発生時。 | 404 Not Found / 409 Conflict（競合） |
 | FR-10 | 対象行ロック取得直前 | 復元：`memos`（UPDATE: 永続化・`deletion_reason = NULL`・版番号整合）<br>完全削除開始：`memos`（UPDATE: `purge_requested_at`）、`attachments`（UPDATE: `PENDING`）または画像なし時 `memo_tags`/`memos`（DELETE） | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（競合・完全削除中・復元不可） |
@@ -226,8 +238,8 @@
 
 - **FR-01**：`パスワードハッシュ化(TX外)` → `[BEGIN]` → `メールアドレス重複チェック` → `users INSERT` → `user_settings INSERT` → `diary_books(MAIN) INSERT` → `[COMMIT]` → `セッション発行`（※例外時：`[ROLLBACK]`、UNIQUE制約違反時：409 Conflict）
 - **FR-02**：`認証検証` → `[BEGIN]` → `users UPDATE(last_login_at)` → `[COMMIT]` → `台詞判定/セッション発行`（※例外時：`[ROLLBACK]`）
-- **FR-07（UP）**：`検証/HEIC変換` → `外部ストレージPUT` → `[BEGIN]` → `親行FOR UPDATE` → `枚数確認` → `attachments INSERT` → `[COMMIT]`（※DB失敗時：`[ROLLBACK]` + `外部ストレージDELETE`）
-- **FR-07（DEL）**：`[BEGIN]` → `attachments UPDATE(PENDING)` → `[COMMIT]` → `非同期ストレージDELETE` → (成功) `attachments DELETE` / (失敗) `FAILED・リトライ更新`（※添付先 `purge_requested_at` あり・残画像なし時のみ添付先物理削除）
+- **FR-07（UP）**：`添付先所有者・状態確認` → `形式・実データ検証` → `HEIC→JPEG変換` → `10MB以下判定` → `uploads/images/保存` → `[BEGIN]` → `親行FOR UPDATE` → `状態・purge再確認` → `枚数再確認(4枚上限)` → `attachments INSERT` → `[COMMIT]`（※DB失敗時：`[ROLLBACK]` + `今回保存ファイルのみ削除`）
+- **FR-07（DEL）**：`[BEGIN]` → `attachments UPDATE(PENDING)` → `[COMMIT]` → `非同期uploads/images/削除` → (成功) `attachments DELETE` / (失敗) `FAILED・リトライ更新`（※添付先 `purge_requested_at` あり・残画像なし時のみ添付先物理削除）
 - **FR-08**：`[BEGIN]` → `memos INSERT/UPDATE(@Version照合)` → `自動削除設定UPDATE` → `memo_tags差分更新(version更新含む)` → `[COMMIT]`（※競合・例外時：`[ROLLBACK]` / 409 Conflict）
 - **FR-09**：`[BEGIN]` → `memos UPDATE(deleted_at, trash_expires_at, deletion_reason='MANUAL_DELETE', 版番号整合)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-10**：`[BEGIN]` → `memos FOR UPDATE` → (復元：`purge_requested_at IS NULL`・期限確認後 `memos UPDATE(版番号整合)` / 完全削除：`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし `memo_tags/memos DELETE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
@@ -251,8 +263,8 @@
 2. **デッドロック防止・ロック順序統一**
 - ロック取得順序は `user_settings` / `users` / `diary_books` → `memos` / `diary_entries` → `memo_tags` / `attachments` とし、同一テーブル内の複数行は主キー（`memo_id` / `diary_entry_id` / `attachment_id`）昇順で取得する。確認モード変更と期限切れ処理の競合を防ぐため、双方で同じ `user_settings` 行を先にロックしてから対象メモを処理する。期限切れ削除バッチも同じ順序に従う。
 
-3. **外部リソースとの分離**
-- パスワードハッシュ化、HEIC→JPEG変換、外部ストレージI/OはDBトランザクション外で実行し、ロック保持時間を短縮する。
+3. **ローカルファイル保存とDBトランザクションの分離**
+- パスワードハッシュ化、画像形式・実データ検証、HEIC→JPEG変換、10MB容量判定、サーバーローカルの `uploads/images/` 配下への保存・削除はDBトランザクション外で実行し、ロック保持時間を短縮する。
 
 4. **添付画像の状態管理・枚数上限**
 - 物理削除完了時に `attachments` 行を削除する運用を前提とし、完全削除可否は「添付先に `purge_requested_at` が設定され、かつ `file_delete_status IN ('ACTIVE', 'PENDING', 'FAILED')` のレコードが存在しないこと」で判定する。
@@ -266,13 +278,13 @@
   - 確認モードは `user_settings.auto_delete_confirmation_mode` の全体設定のみを適用する。
 
 7. **物理削除バッチ（期限切れ処理）**
-- 30日経過したゴミ箱データ（`memos` / `diary_books` / `diary_entries`）は、完全削除開始（`purge_requested_at` 設定・`attachments` の `PENDING` 更新）→ ストレージ削除 → `attachments` 行削除 → 親レコード物理削除のフローを踏む。サーバー再起動後も `purge_requested_at` を参照して未完了処理を再開する。
+- 30日経過したゴミ箱データ（`memos` / `diary_books` / `diary_entries`）は、完全削除開始（`purge_requested_at` 設定・`attachments` の `PENDING` 更新）→ `uploads/images/` ファイル削除 → `attachments` 行削除 → 親レコード物理削除のフローを踏む。サーバー再起動後も `purge_requested_at` を参照して未完了処理を再開する。
 - 24時間経過した古紙（`discarded_papers`）は画像添付非対応のため、`discarded_papers` から直接物理削除する。
 
 8. **Spring Bootトランザクション管理方針**
 - Service層の `public` メソッドを基本境界とし、`@Transactional(rollbackFor = Exception.class)` を付与する（既定の `Propagation.REQUIRED` を使用）。
-  - パスワードハッシュ化、HEIC→JPEG変換、外部ストレージI/Oはトランザクション外のコンポーネントへ分離し、DB接続・ロックの長期保持を防ぐ。
-  - ストレージ削除失敗時の `FAILED` 記録やリトライ回数更新、監査ログなど親TXの成否と切り離したい更新は別Serviceへ分離し、`Propagation.REQUIRES_NEW` を適用する。
+  - パスワードハッシュ化、HEIC→JPEG変換、ローカルファイル（`uploads/images/`）I/Oはトランザクション外のコンポーネントへ分離し、DB接続・ロックの長期保持を防ぐ。
+  - ファイル削除失敗時の `FAILED` 記録やリトライ回数更新、監査ログなど親TXの成否と切り離したい更新は別Serviceへ分離し、`Propagation.REQUIRES_NEW` を適用する。
   - 同一クラス内の `private` / 内部メソッド呼び出しによるAOPプロキシバイパスを避けるため、トランザクション境界を跨ぐ処理は別Beanへ委譲する。
   - 楽観ロック競合（`ObjectOptimisticLockingFailureException` 等）や業務例外はロールバック対象を整理したうえで、ControllerAdviceでHTTPステータス（409/403/404等）へマッピングする。
   
