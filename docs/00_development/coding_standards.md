@@ -44,6 +44,10 @@ src/main/java/com/example/project/
 ├── enums/         # 列挙型の定義
 ├── exception/     # カスタム例外
 ├── model/         # 画面表示や処理に使用するデータ
+│   ├── form/      # フォームデータ
+│   ├── request/   # リクエストデータ
+│   ├── response/  # レスポンスデータ
+│   └── view/      # 画面表示用データ
 ├── repository/    # データアクセス
 ├── security/      # 認証・認可に関する処理
 ├── service/       # ビジネスロジック・トランザクション管理
