@@ -7,14 +7,14 @@
 | 1 | FR-01 | アカウント登録 | 新規アカウントの作成と同時に、初期設定（確認モード: AUTO）およびメイン日記帳を自動作成する。 |
 | 2 | FR-02 | ログイン（利用日時更新） | 認証成功時に `users.last_login_at` を更新し、管理者くんの台詞判定（3日以上経過等）に利用する。 |
 | 3 | FR-07 | 画像添付（アップロード・削除） | 外部ストレージへのファイル保存・削除と `attachments` テーブルの状態管理（再試行含む）を整合させる。 |
-| 4 | FR-08 | メモ作成・編集（自動保存） | メモ本文の保存と楽観ロック（`version`）による競合検知を行う。 |
-| 5 | FR-09 | メモの手動削除 | メモの論理削除時に削除日時・保存期限・削除理由（`MANUAL_DELETE`）を同一トランザクションで設定する。 |
-| 6 | FR-10 | メモのゴミ箱・復元／完全削除 | `purge_requested_at` を用いた完全削除開始・復元整合性確保、ゴミ箱からの復元（永続化・`deletion_reason` クリア）および物理削除を行う。 |
+| 4 | FR-08 | メモ作成・編集（自動保存） | API-008・009 のメモ保存（本体・自動削除設定・タグ関連付け/解除）を同一TXで処理し、楽観ロック（`version`）で競合検知を行う。 |
+| 5 | FR-09 | メモの手動削除 | メモの論理削除時に削除日時・保存期限・削除理由（`MANUAL_DELETE`）を同一トランザクションで設定し、版番号整合を維持する。 |
+| 6 | FR-10 | メモのゴミ箱・復元／完全削除 | `purge_requested_at` を用いた完全削除開始・復元整合性確保、ゴミ箱からの復元（永続化・`deletion_reason` クリア・版番号整合）および物理削除を行う。 |
 | 7 | FR-11 | 自動削除メモ（カウント開始・解除・期限到達） | 編集画面離脱時のカウント開始・更新、自動削除解除による永続メモ化、および期限到達時の全体設定に応じた状態遷移を行う。 |
 | 8 | FR-12 | 自動削除前の確認 | 対象メモID集合の一致確認・再検証のうえ、「残す」「消す」の回答確定および `deletion_reason`・`confirmation_status`・`purge_requested_at` に応じた状態遷移を行う。 |
 | 9 | FR-13 | 確認モード切り替え | ユーザー設定行の先行ロック・更新と、`CONFIRM→AUTO` 変更時の期限切れ自動削除メモのゴミ箱移動（`AUTO_DELETE`）を行う。 |
-| 10 | FR-15 | タグ分類 | メモへのタグ紐付けの追加・変更（差分更新）、およびタグ自体の削除を行う。 |
-| 11 | FR-17 | 日記作成・編集（自動保存） | 日記記事の保存（削除済みガード・複合FK整合）と同時に、JST基準の記録日・当月報酬・過去アーカイブの解放判定と登録を行う。 |
+| 10 | FR-15 | タグ分類 | メモへのタグ紐付けの追加・変更（メモ保存TX内または版番号整合を伴う更新）、およびタグ自体の削除を行う。 |
+| 11 | FR-17 | 日記作成・編集（自動保存） | 日記記事の保存（JPA `@Version` による楽観ロック・削除済みガード・複合FK整合）を行い、新規作成時のみJST基準の記録日・報酬・アーカイブ解放判定を実行する。 |
 | 12 | FR-18 | 日記の手動削除 | サブ日記（`book_type = 'SUB'`）およびメイン・サブ日記記事単体の論理削除（`deleted_with_book` 制御）を行う。 |
 | 13 | FR-19 | 日記のゴミ箱・復元／完全削除 | サブ日記およびメイン・サブ日記記事単体の復元・完全削除（`purge_requested_at` と `deleted_with_book` に基づく整合性確保）を行う。 |
 | 14 | FR-25 | 古紙の自動削除 | 投稿から24時間経過した古紙を `discarded_papers` から直接物理削除する。 |
@@ -64,17 +64,22 @@
 
 ### 2-4. FR-08：メモ作成・編集（自動保存）
 
-1. クライアントから送信されたメモ内容と、編集開始時点（または直前保存時）の `version`（バージョン情報）を受け取る。
-2. 既存メモの更新時は、`memo_id`、`user_id`、`deleted_at IS NULL`、`version` を条件に更新を実行する。同時に `version = version + 1` としてバージョンを更新する。
-3. 更新件数が0件の場合、他端末による更新（競合）または削除済みかを判定する。
+1. クライアントから送信されたメモ内容・自動削除設定・タグ指定と、受信した `version`（`Long`）を受け取る。
+2. API-008・009 による1回の保存要求に含まれる以下のDB更新を、**同一トランザクション**内で処理する（いずれかが失敗した場合は保存要求全体をロールバック）。
+   - メモ本体の作成・更新（既存更新時は `memo_id`、`user_id`、`deleted_at IS NULL` を確認し、受信した `version` と取得したEntityの `version` を照合する）
+   - 自動削除設定の更新
+   - 指定されたタグの関連付け・解除（タグ付け替えのみの更新も含む）
+   - `version` の更新（`version BIGINT NOT NULL DEFAULT 0` を使用し、JPAの `Long` 型 `@Version` で管理。アプリケーション側での手動加算と重複させない）
+3. 照合後に他の更新が入った場合も保存時（コミット／FLUSH時）に競合を検知し、更新をロールバックして `409 Conflict` を返す。更新件数が0件の場合も競合または削除済みとして扱う。
 4. 新規作成時は `memos` テーブルへINSERTする（`version` はDB側のデフォルト値 `0` を使用する）。
+5. 成功時は最新の `version` を返却する。なお、編集画面離脱時の期限確定処理やタグ自体の削除など別操作は個別のトランザクションでよい。
 
-※楽観ロックには `version BIGINT NOT NULL DEFAULT 0` の専用カラムを使用する。`updated_at` は更新日時の管理に使用し、競合判定には使用しない。
+※楽観ロックには `version BIGINT NOT NULL DEFAULT 0`（JPA `@Version`）を使用する。`updated_at` は更新日時の管理に使用し、競合判定には使用しない。
 
 ### 2-5. FR-09：メモの手動削除
 
-1. 対象メモの所有権および未削除状態（`deleted_at IS NULL`）を確認する。
-2. 同一トランザクション内で `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deletion_reason = 'MANUAL_DELETE'` を更新する。
+1. 対象メモの所有権・未削除状態（`deleted_at IS NULL`）および送信された `version`（古い編集要求の検出用）を確認する。
+2. 同一トランザクション内で `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deletion_reason = 'MANUAL_DELETE'` を更新し、一括UPDATE等 `@Version` を経由しない場合でも版番号の整合性を維持する。
 
 ### 2-6. FR-10：メモのゴミ箱・復元／完全削除
 
@@ -84,7 +89,7 @@
      - ゴミ箱に存在する（`deleted_at IS NOT NULL`）。
      - 保存期限内である（`trash_expires_at > NOW()`）。
      - `purge_requested_at IS NULL` である。
-  2. 同一トランザクション内で以下を更新する。
+  2. 同一トランザクション内で以下を更新する（版番号の整合性を維持し、古い編集要求を検出できるようにする）。
      - `memo_type = 'PERMANENT'`
      - `deleted_at = NULL`
      - `trash_expires_at = NULL`
@@ -106,7 +111,7 @@
 - **【カウント開始・更新時】**
   1. 自動削除が有効な状態でメモの編集画面を離れた時点を、カウント開始時刻とする。
   2. 編集画面の離脱を検知できない場合は、最後の保存完了時刻をカウント開始時刻とする。
-  3. 対象メモ（`user_id`、`deleted_at IS NULL`）について、`memo_type = 'AUTO_DELETE'`、`auto_delete_days`（1または3）、`countdown_started_at`、`delete_expires_at`、`confirmation_status = 'NOT_REQUIRED'` を更新する。
+  3. 対象メモ（`user_id`、`deleted_at IS NULL`）について、`memo_type = 'AUTO_DELETE'`、`auto_delete_days`（1または3）、`countdown_started_at`、`delete_expires_at`、`confirmation_status = 'NOT_REQUIRED'` を更新する（メモ保存TXに含まれない単独の期限確定処理は別TXで実行可能）。
   4. 既に自動削除期限が設定されているメモを再編集した場合、保存されている自動削除期限は更新しない。
   5. 削除期限は、カウント開始時刻に設定期間（24時間または72時間）を加算して算出する。なお、設定期間を変更する場合は、一度自動削除を解除してから再設定する。
 
@@ -139,22 +144,19 @@
 ### 2-10. FR-15：タグ分類（メモへの紐付け更新／タグ削除）
 
 - **【メモのタグ紐付け更新】**
-  1. 対象メモの所有権（`user_id`）を確認する。
-  2. `memo_tags` から外されたタグを削除し、追加されたタグをINSERTする（または該当 `memo_id` の関連を全削除して再INSERTする）。
+  1. 対象メモの所有権（`user_id`）および受信した `version` を確認する（API-008・009 の保存要求に含まれる場合は 2-4 のメモ保存と同一トランザクションで処理する）。
+  2. `memo_tags` から外されたタグを削除し、追加されたタグをINSERTする（または該当 `memo_id` の関連を全削除して再INSERTする）。タグ付け替えのみの更新でも `version` を更新し、古い編集要求による上書きを防止する。
 
 - **【タグ削除】**
-  1. 対象 `tag_id` に紐づく `memo_tags` レコードを削除する。
+  1. 対象 `tag_id` に紐づく `memo_tags` レコードを削除する（別操作として個別トランザクションで実行可能）。
   2. `tags` から対象レコードを物理削除する。
 
 ### 2-11. FR-17：日記作成・編集（自動保存）
 
 1. 対象ユーザーの `users` レコードを `SELECT ... FOR UPDATE` でロックし、ユーザー単位の排他制御を行う。
 2. `diary_books` の所有権（`user_id`、`diary_book_id`）および未削除状態を確認する。
-3. 新規作成時は `diary_entries` へINSERTする。更新時は `deleted_at IS NULL` および楽観ロック（`updated_at`）を条件にUPDATEする（ゴミ箱内記事・他ユーザー記事は更新不可）。
-4. 新規作成時のみ、JST基準の当日日付（`(now() AT TIME ZONE 'Asia/Tokyo')::date`）で `diary_record_days` へ `ON CONFLICT DO NOTHING` で登録する。
-5. 同一トランザクション内で、JST基準の当月範囲（月初日〜翌月初日未満）の `diary_record_days` 件数を集計する。
-6. `diary_reward_contents` を参照し、到達した条件（1日・7日・15日）の未解放報酬を `diary_reward_unlocks` に `ON CONFLICT DO NOTHING` でINSERTする。
-7. 記録日数が15日以上かつ未解放であれば、`diary_archive_unlocks` に `ON CONFLICT DO NOTHING` でINSERTする。
+3. 新規作成時は `diary_entries` へINSERTする（`version` はDBデフォルト `0`）。更新時は `deleted_at IS NULL` を確認し、受信した `version` と取得したEntityの `version`（`Long` 型 `@Version`）を照合してUPDATEする（ゴミ箱内記事・他ユーザー記事は更新不可）。照合後の競合も保存時に検知し、ロールバックして `409 Conflict` を返し、成功時は最新 `version` を返却する。
+4. **新規作成時のみ**、JST基準の当日日付（`(now() AT TIME ZONE 'Asia/Tokyo')::date`）で `diary_record_days` へ `ON CONFLICT DO NOTHING` で登録し、同一トランザクション内でJST基準の当月範囲の件数を集計して、`diary_reward_contents` に基づく報酬解放（`diary_reward_unlocks`）および15日以上のアーカイブ解放（`diary_archive_unlocks`）を判定・登録する。**既存記事の編集時は記事の更新のみとし、記録日数の加算・報酬解放・アーカイブ解放の判定は行わない。**
 
 ※ユーザー単位の排他制御により、同一ユーザーの複数端末から同時に日記が作成された場合でも、記録日数の集計と報酬・アーカイブの解放判定が順番に実行されることを保証する。
 
@@ -205,14 +207,14 @@
 | FR-01 | パスワードハッシュ化完了後、メールアドレス重複チェック直前 | `users`、`user_settings`、`diary_books`（各INSERT） | COMMITし、認証セッションを発行。 | DBエラー、一意制約違反、例外発生時。 | 409 Conflict（メール重複） / 500 Internal Server Error |
 | FR-02 | 認証成功後の `last_login_at` 更新直前 | `users`（UPDATE: `last_login_at`） | COMMITし、台詞判定結果とセッションを返却。 | DBエラー、例外発生時。 | 401 Unauthorized（認証失敗時はDB未更新） / 500 |
 | FR-07 | 外部ストレージI/O外・親行ロック後の `attachments` 操作直前 | `attachments`（INSERT / UPDATE / DELETE） | COMMIT。アップロード失敗時は補償として外部ストレージの孤児ファイルを削除。 | DBエラー、制約違反、例外発生時（削除失敗時は別TXで `FAILED` 更新）。 | 400 Bad Request（形式・容量・4枚上限超過） / 500 |
-| FR-08 | `memos` へのINSERTまたはUPDATE実行直前 | `memos`（INSERT / UPDATE） | COMMITし、最新の `version` を返却。 | DBエラー、例外発生時。 | 409 Conflict（競合） / 404 Not Found（削除済み等） |
-| FR-09 | 手動削除のDB更新開始直前 | `memos`（UPDATE: `deleted_at`、`trash_expires_at`、`deletion_reason = 'MANUAL_DELETE'`） | COMMIT。 | DBエラー、例外発生時。 | 404 Not Found |
-| FR-10 | 対象行ロック取得直前 | 復元：`memos`（UPDATE: 永続化・`deletion_reason = NULL`）<br>完全削除開始：`memos`（UPDATE: `purge_requested_at`）、`attachments`（UPDATE: `PENDING`）または画像なし時 `memo_tags`/`memos`（DELETE） | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（完全削除中・復元不可） |
+| FR-08 | `memos` 保存要求の開始直前（API-008・009） | `memos`（INSERT / UPDATE・`version`）、自動削除設定、`memo_tags`（DELETE/INSERT） | COMMITし、最新の `version` を返却。 | DBエラー、楽観ロック競合、タグ関連付け失敗、例外発生時。 | 409 Conflict（競合） / 404 Not Found（削除済み等） |
+| FR-09 | 手動削除のDB更新開始直前 | `memos`（UPDATE: `deleted_at`、`trash_expires_at`、`deletion_reason = 'MANUAL_DELETE'`、版番号整合） | COMMIT。 | DBエラー、例外発生時。 | 404 Not Found / 409 Conflict（競合） |
+| FR-10 | 対象行ロック取得直前 | 復元：`memos`（UPDATE: 永続化・`deletion_reason = NULL`・版番号整合）<br>完全削除開始：`memos`（UPDATE: `purge_requested_at`）、`attachments`（UPDATE: `PENDING`）または画像なし時 `memo_tags`/`memos`（DELETE） | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（競合・完全削除中・復元不可） |
 | FR-11 | カウント開始・更新・解除または期限到達処理のDB更新開始直前 | `user_settings`（SELECT FOR UPDATE ※期限到達時）、`memos`（UPDATE: 種別・期限・状態・`deletion_reason`） | COMMITし、更新後状態を返却。 | DBエラー、例外発生時。 | 400 Bad Request / 404 Not Found |
 | FR-12 | 対象メモID集合の一致確認後、行ロック取得直前 | `memos`（UPDATE: 永続化/論理削除、`deletion_reason`、`confirmation_status`） | 全対象メモ反映後にCOMMITし、確認画面を閉じる。 | 一部でもDBエラー・例外が発生した場合。 | 400 Bad Request（対象集合不一致） / 409 Conflict / 500 Internal Server Error |
 | FR-13 | `user_settings` 行ロック取得直前 | `user_settings`（SELECT FOR UPDATE / UPDATE）、`memos`（UPDATE ※CONFIRM→AUTO時のみ、`deletion_reason = 'AUTO_DELETE'`） | COMMITし、設定変更完了を返却。 | DBエラー、例外発生時。 | 400 Bad Request / 500 Internal Server Error |
-| FR-15 | `memo_tags` / `tags` 更新開始直前 | 紐付け：`memo_tags`（DELETE/INSERT）<br>削除：`memo_tags`、`tags`（DELETE） | COMMIT。 | 複合FK違反、DBエラー、例外発生時。 | 400 Bad Request / 404 Not Found |
-| FR-17 | 対象ユーザーの `users` 行ロック取得直前 | `users`（SELECT FOR UPDATE）、`diary_entries`（INSERT/UPDATE）、`diary_record_days`、`diary_reward_unlocks`、`diary_archive_unlocks`（INSERT） | COMMITし、新規解放された報酬・アーカイブ情報を返却。 | DBエラー、制約違反、例外発生時。 | 409 Conflict（競合） / 403 Forbidden（対象外日記帳） |
+| FR-15 | `memo_tags` / `tags` 更新開始直前（メモ保存内はFR-08と同一TX） | 紐付け：`memo_tags`（DELETE/INSERT）・`memos`（`version` 更新）<br>削除：`memo_tags`、`tags`（DELETE） | COMMIT。 | 複合FK違反、楽観ロック競合、DBエラー、例外発生時。 | 400 Bad Request / 404 Not Found / 409 Conflict |
+| FR-17 | 対象ユーザーの `users` 行ロック取得直前 | `users`（SELECT FOR UPDATE）、`diary_entries`（INSERT/UPDATE・`version`）、新規時のみ `diary_record_days`・`diary_reward_unlocks`・`diary_archive_unlocks`（INSERT） | COMMITし、最新 `version`（および新規作成時は解放された報酬・アーカイブ情報）を返却。 | DBエラー、楽観ロック競合、制約違反、例外発生時。 | 409 Conflict（競合） / 403 Forbidden（対象外日記帳） |
 | FR-18 | サブ日記または記事単体の論理削除開始直前 | `diary_books`（UPDATE）、`diary_entries`（UPDATE: `deleted_with_book` 制御） | COMMIT。 | DBエラー、例外発生時。 | 400 Bad Request（MAIN削除不可） / 404 Not Found |
 | FR-19 | 対象行ロック取得直前 | 復元：`diary_books`、`diary_entries`（UPDATE）<br>完全削除開始：`diary_books` / `diary_entries`（UPDATE: `purge_requested_at`）、`attachments`（UPDATE: `PENDING`）または画像なし時 DELETE | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（完全削除中・復元不可） |
 | FR-25 | 古紙期限切れバッチのDELETE実行直前 | `discarded_papers`（DELETE: 24時間経過分） | COMMIT。 | DBエラー、例外発生時。 | 500 Internal Server Error |
@@ -226,14 +228,14 @@
 - **FR-02**：`認証検証` → `[BEGIN]` → `users UPDATE(last_login_at)` → `[COMMIT]` → `台詞判定/セッション発行`（※例外時：`[ROLLBACK]`）
 - **FR-07（UP）**：`検証/HEIC変換` → `外部ストレージPUT` → `[BEGIN]` → `親行FOR UPDATE` → `枚数確認` → `attachments INSERT` → `[COMMIT]`（※DB失敗時：`[ROLLBACK]` + `外部ストレージDELETE`）
 - **FR-07（DEL）**：`[BEGIN]` → `attachments UPDATE(PENDING)` → `[COMMIT]` → `非同期ストレージDELETE` → (成功) `attachments DELETE` / (失敗) `FAILED・リトライ更新`（※添付先 `purge_requested_at` あり・残画像なし時のみ添付先物理削除）
-- **FR-08**：`[BEGIN]` → `memos UPDATE(id, user_id, deleted_at IS NULL, version)` → `version = version + 1` → `件数確認` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-09**：`[BEGIN]` → `memos UPDATE(deleted_at, trash_expires_at, deletion_reason='MANUAL_DELETE')` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-10**：`[BEGIN]` → `memos FOR UPDATE` → (復元：`purge_requested_at IS NULL`・期限確認後 `memos UPDATE` / 完全削除：`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし `memo_tags/memos DELETE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
+- **FR-08**：`[BEGIN]` → `memos INSERT/UPDATE(@Version照合)` → `自動削除設定UPDATE` → `memo_tags差分更新(version更新含む)` → `[COMMIT]`（※競合・例外時：`[ROLLBACK]` / 409 Conflict）
+- **FR-09**：`[BEGIN]` → `memos UPDATE(deleted_at, trash_expires_at, deletion_reason='MANUAL_DELETE', 版番号整合)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
+- **FR-10**：`[BEGIN]` → `memos FOR UPDATE` → (復元：`purge_requested_at IS NULL`・期限確認後 `memos UPDATE(版番号整合)` / 完全削除：`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし `memo_tags/memos DELETE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-11**：`[BEGIN]` → (期限到達時) `user_settings FOR UPDATE` → `AUTO/CONFIRM分岐` → `memos UPDATE(AUTO_DELETE/PERMANENT/PENDING/AUTO_DELETEゴミ箱移動)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-12**：`対象ID集合一致確認` → `[BEGIN]` → `対象memos FOR UPDATE(PK昇順)` → `状態・deletion_reason・保持期限・purge再確認` → `残す/消す分岐UPDATE(confirmation_status含む)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-13**：`[BEGIN]` → `user_settings FOR UPDATE & UPDATE` → (CONFIRM→AUTO時) `期限切れ自動削除memosを一括UPDATE(deletion_reason='AUTO_DELETE')` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-15**：`[BEGIN]` → `memo_tags DELETE` → `memo_tags INSERT`（または `tags DELETE`） → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-17**：`[BEGIN]` → `users FOR UPDATE(ユーザー単位の排他制御)` → `diary_books所有権・削除状態確認` → `diary_entries INSERT/UPDATE(deleted_at IS NULL)` → (新規時) `diary_record_days INSERT(JST当日, ON CONFLICT DO NOTHING)` → `JST当月件数SELECT` → (条件達成時) `diary_reward_unlocks INSERT` → (15日達成時) `diary_archive_unlocks INSERT` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
+- **FR-15**：`[BEGIN]` → `memo_tags DELETE` → `memo_tags INSERT`・`memos version更新`（または別TXで `tags DELETE`） → `[COMMIT]`（※例外時：`[ROLLBACK]`）
+- **FR-17**：`[BEGIN]` → `users FOR UPDATE(ユーザー単位の排他制御)` → `diary_books所有権・削除状態確認` → `diary_entries INSERT/UPDATE(deleted_at IS NULL, @Version照合)` → (新規時のみ) `diary_record_days INSERT` → `JST当月件数SELECT` → `diary_reward_unlocks INSERT` → `diary_archive_unlocks INSERT` → `[COMMIT]`（※競合・例外時：`[ROLLBACK]` / 409 Conflict）
 - **FR-18**：`[BEGIN]` → (フォルダ：`diary_books(SUB) UPDATE` → 未削除記事 `deleted_with_book=TRUE` / 単体：記事 `deleted_with_book=FALSE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-19**：`[BEGIN]` → `対象行FOR UPDATE(親フォルダ状態・purge確認)` → (復元：`deleted_with_book=TRUE` 記事等復元 / 完全削除：`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし物理削除) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-25**：`[BEGIN]` → `discarded_papers DELETE (created_at <= NOW() - 24h)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
@@ -244,7 +246,7 @@
 ## 5. 考慮事項・補足
 
 1. **トランザクション分離レベル**
-  - PostgreSQLのデフォルトである `READ COMMITTED` を基本とし、競合が起きやすい処理は楽観ロック（`version`）または行ロック（`SELECT ... FOR UPDATE`）で補完する。
+  - PostgreSQLのデフォルトである `READ COMMITTED` を基本とし、競合が起きやすい処理は楽観ロック（`version BIGINT NOT NULL DEFAULT 0` / JPA `Long` 型 `@Version`）または行ロック（`SELECT ... FOR UPDATE`）で補完する。
 
 2. **デッドロック防止・ロック順序統一**
 - ロック取得順序は `user_settings` / `users` / `diary_books` → `memos` / `diary_entries` → `memo_tags` / `attachments` とし、同一テーブル内の複数行は主キー（`memo_id` / `diary_entry_id` / `attachment_id`）昇順で取得する。確認モード変更と期限切れ処理の競合を防ぐため、双方で同じ `user_settings` 行を先にロックしてから対象メモを処理する。期限切れ削除バッチも同じ順序に従う。
