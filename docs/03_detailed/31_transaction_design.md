@@ -187,21 +187,26 @@
 ### 2-13. FR-19：日記のゴミ箱・復元／完全削除
 
 - **【サブ日記フォルダの復元時（個別復元・一括復元に共通）】**
-  1. `diary_books` 行をロックし、所有者・ゴミ箱存在・保存期限内・`purge_requested_at IS NULL` を確認する。
-  2. `diary_books` の `deleted_at`、`trash_expires_at` をNULLに戻す。
-  3. 所属する `diary_entries` のうち `deleted_with_book = TRUE` の記事のみ `deleted_at = NULL`、`trash_expires_at = NULL`、`deleted_with_book = FALSE` に戻す（個別削除済み記事は対象外）。
+  1. 対象 `diary_books` 行を `SELECT ... FOR UPDATE` でロックし、所有者・ゴミ箱存在・保存期限内・`purge_requested_at IS NULL` を確認する。
+  2. 所属する `diary_entries` のうち `deleted_with_book = TRUE` の記事を主キー昇順でロックする。
+  3. 対象記事の所有者・ゴミ箱存在（`deleted_at IS NOT NULL`）・保存期限内（`trash_expires_at > NOW()`）を確認し、`purge_requested_at IS NULL` であることを確認する。復元対象記事のいずれかに `purge_requested_at IS NOT NULL` が設定されている場合は、フォルダおよび配下記事の復元を行わず、トランザクションをロールバックして完全削除処理中である旨を返却する。
+  4. 対象記事に紐づく `attachments` を主キー昇順でロックする。
+  5. すべてのロック取得と状態確認が完了した後、`diary_books` の `deleted_at`、`trash_expires_at` をNULLに戻す。
+  6. 所属する `diary_entries` のうち `deleted_with_book = TRUE` の記事のみ `deleted_at = NULL`、`trash_expires_at = NULL`、`deleted_with_book = FALSE` に戻す（個別削除済み記事は対象外）。
 
 - **【日記記事単体の復元時（メイン日記・サブ日記共通）】**
-  1. 対象 `diary_entries` 行をロックし、所有者・ゴミ箱存在・保存期限内・`purge_requested_at IS NULL` を確認する。
-  2. サブ日記内の記事については、親 `diary_books` 行もロックし、削除状態（`deleted_at IS NULL`）および `purge_requested_at IS NULL` を確認する。
-  3. `deleted_at = NULL`、`trash_expires_at = NULL`、`deleted_with_book = FALSE` に更新する。
+  1. 親 `diary_books` 行を `SELECT ... FOR UPDATE` でロックし、所有者・未削除状態（`deleted_at IS NULL`）・`purge_requested_at IS NULL` を確認する。
+  2. 対象 `diary_entries` 行を `SELECT ... FOR UPDATE` でロックし、所有者・ゴミ箱存在・保存期限内・`purge_requested_at IS NULL` を確認する。
+  3. 対象記事に紐づく `attachments` を主キー昇順でロックする。
+  4. すべてのロック取得と状態確認が完了した後、`deleted_at = NULL`、`trash_expires_at = NULL`、`deleted_with_book = FALSE` に更新する。
 
 - **【完全削除（物理削除）開始時（フォルダ・記事単体共通）】**
-  1. 対象記事（サブ日記の場合はフォルダおよび配下全記事）を行ロック（`SELECT ... FOR UPDATE`）する。
-  2. 所有者・削除状態を再確認し、既に復元されているデータは削除対象から除外する。
-  3. 同一トランザクション内で `purge_requested_at = NOW()` を設定する。
-  4. 関連画像を削除待ち（`file_delete_status = 'PENDING'`、`delete_requested_at = NOW()`）に更新する。画像が存在しない場合は、同一トランザクション内で物理削除を完了してよい（サブ日記フォルダは配下記事を物理削除後にフォルダを削除）。
-  5. コミットする。画像削除完了後の添付先物理削除は 2-3 の手順に従う。
+  1. サブ日記フォルダの場合は `diary_books` 行を先にロックし、続いて配下の `diary_entries` を主キー昇順でロックする。記事単体の場合は、親 `diary_books` 行を先にロックし、続いて対象 `diary_entries` 行をロックする。
+  2. 所有者・削除状態を再確認し、既に復元されているデータ（`deleted_at IS NULL`）および完全削除処理が既に開始されているデータ（`purge_requested_at IS NOT NULL`）は、新たな完全削除開始処理の対象から除外する。
+  3. 対象記事およびフォルダに紐づく `attachments` を主キー昇順でロックする。
+  4. 同一トランザクション内で対象レコードに `purge_requested_at = NOW()` を設定する。
+  5. 関連画像を削除待ち（`file_delete_status = 'PENDING'`、`delete_requested_at = NOW()`）に更新する。画像が存在しない場合は、同一トランザクション内で物理削除を完了してよい（サブ日記フォルダは配下記事を物理削除後にフォルダを削除）。
+  6. コミットする。画像削除完了後の添付先物理削除は 2-3 の手順に従う。
 
 ### 2-14. FR-25：古紙の自動削除
 
@@ -250,7 +255,7 @@
 - **FR-15**：`[BEGIN]` → `memo_tags DELETE` → `memo_tags INSERT`・`memos version更新`（または別TXで `tags DELETE`） → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-17**：`[BEGIN]` → `users FOR UPDATE(ユーザー単位の排他制御)` → `diary_books所有権・削除状態確認` → `diary_entries INSERT/UPDATE(deleted_at IS NULL, @Version照合)` → (新規時のみ) `diary_record_days INSERT` → `JST当月件数SELECT` → `diary_reward_unlocks INSERT` → `diary_archive_unlocks INSERT` → `[COMMIT]`（※競合・例外時：`[ROLLBACK]` / 409 Conflict）
 - **FR-18**：`[BEGIN]` → (フォルダ：`diary_books(SUB) UPDATE` → 未削除記事 `deleted_with_book=TRUE` / 単体：記事 `deleted_with_book=FALSE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-19**：`[BEGIN]` → `対象行FOR UPDATE(親フォルダ状態・purge確認)` → (復元：`deleted_with_book=TRUE` 記事等復元 / 完全削除：`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし物理削除) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
+- **FR-19**：`[BEGIN]` → `diary_books FOR UPDATE` → `diary_entries FOR UPDATE(PK昇順)` → `attachments FOR UPDATE(PK昇順)` → `所有者・削除状態・保存期限・purge_requested_at再確認` → (復元：対象記事に完全削除処理中のものがない場合のみ `diary_books`・`deleted_with_book=TRUE` の `diary_entries` を復元 / 完全削除：削除状態・完全削除未開始を確認後、`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし物理削除) → `[COMMIT]`（※復元対象に完全削除処理中の記事が存在する場合：`[ROLLBACK]` / 409 Conflict）
 - **FR-25**：`[BEGIN]` → `discarded_papers DELETE (created_at <= NOW() - 24h)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-27**：`[BEGIN]` → `discarded_papers DELETE (WHERE user_id = ? AND 期限内)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 
@@ -263,6 +268,7 @@
 
 2. **デッドロック防止・ロック順序統一**
 - ロック取得順序は `user_settings` / `users` / `diary_books` → `memos` / `diary_entries` → `memo_tags` / `attachments` とし、同一テーブル内の複数行は主キー（`memo_id` / `diary_entry_id` / `attachment_id`）昇順で取得する。確認モード変更と期限切れ処理の競合を防ぐため、双方で同じ `user_settings` 行を先にロックしてから対象メモを処理する。期限切れ削除バッチも同じ順序に従う。
+- 日記関連の処理では、`diary_books` → `diary_entries` → `attachments` の順にロックを取得する。日記記事単体の復元・完全削除時も、メイン日記・サブ日記の区別なく親の `diary_books` を先にロックする。添付画像のロックが必要な場合は、対象の日記記事のロック取得後に行う。
 
 3. **ローカルファイル保存とDBトランザクションの分離**
 - パスワードハッシュ化、画像形式・実データ検証、HEIC→JPEG変換、10MB容量判定、サーバーローカルの `uploads/images/` 配下への保存・削除はDBトランザクション外で実行し、ロック保持時間を短縮する。
