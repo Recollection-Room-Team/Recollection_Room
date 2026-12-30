@@ -26,7 +26,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| アカウント登録 | POST | `/api/v1/auth/register` | なし | なし | メールアドレス<BR>パスワード | 登録結果<BR>利用者ID<BR>作成日時<BR>更新日時 | 201 |
+| アカウント登録 | POST | `/api/v1/auth/register` | なし | なし | メールアドレス<BR>パスワード<br>パスワード確認 | 登録結果<BR>利用者ID<BR>作成日時<BR>更新日時 | 201 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
