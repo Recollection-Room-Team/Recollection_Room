@@ -183,7 +183,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| メモ詳細取得 | GET | `/api/v1/memos/{memoId}` | memoId | なし | なし | メモID<BR>タイトル<BR>本文<BR>画像情報<BR>タグ情報<BR>自動削除設定<BR>作成日時<BR>更新日時 | 200 |
+| メモ詳細取得 | GET | `/api/v1/memos/{memoId}` | memoId | なし | なし | メモID<BR>タイトル<BR>本文<BR>画像情報<BR>タグ情報<BR>自動削除設定<BR>作成日時<BR>更新日時<BR>版番号 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
@@ -580,7 +580,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| メイン日記詳細取得 | GET | `/api/v1/diaries/{diaryId}` | diaryId | なし | なし | 日記ID<BR>タイトル<BR>本文<BR>画像情報<BR>作成日時<BR>更新日時 | 200 |
+| メイン日記詳細取得 | GET | `/api/v1/diaries/{diaryId}` | diaryId | なし | なし | 日記ID<BR>タイトル<BR>本文<BR>画像情報<BR>作成日時<BR>更新日時<BR>版番号 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
