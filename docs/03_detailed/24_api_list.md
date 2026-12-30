@@ -900,7 +900,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 日記のゴミ箱一覧取得 | GET | `/api/v1/diary-trash` | なし | なし | なし | 削除対象ID<BR>日記情報<BR>削除日時<BR>完全削除予定日時 | 200 |
+| 日記のゴミ箱一覧取得 | GET | `/api/v1/diary-trash` | なし | なし | 対象ID<BR>対象種別 | 削除対象ID<BR>日記情報<BR>削除日時<BR>完全削除予定日時 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
@@ -924,7 +924,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 日記復元 | POST | `/api/v1/diary-trash/{diaryId}/restore` | diaryId | なし | なし | 復元結果 | 200 |
+| 日記復元 | POST | `/api/v1/diary-trash/{targetId}/restore` | targetId | targetType | なし | 復元結果 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
@@ -975,7 +975,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 日記一括完全削除 | DELETE | `/api/v1/diary-trash` | なし | なし | 削除対象の日記ID一覧 | 削除結果<BR>削除件数 | 200 |
+| 日記一括完全削除 | DELETE | `/api/v1/diary-trash` | なし | なし | 削除対象一覧 | 削除結果 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
