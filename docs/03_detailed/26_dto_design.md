@@ -146,6 +146,8 @@
 | **API-037**<br>月間記録状況取得 | GET<br>`/diary-progress` | クエリ `year`、`month` | 200<br>`ProgressResponse` |
 | **API-038**<br>管理者くんの日記解放状況取得 | GET<br>`/manager-diaries` | クエリ `year`、`month` | 200<br>`RewardPagesResponse` |
 | **API-039**<br>管理者くんの日記取得 | GET<br>`/manager-diaries/{diaryId}` | — | 200<br>`RewardPageResponse` |
+| 未通知報酬の取得（案） | GET<br>`/manager-diaries/notifications/pending` | — | 200<br>`ListResponse<PendingRewardItem>` |
+| 通知済みへの更新（案） | PUT<br>`/manager-diaries/{diaryId}/notification` | — | 204<br>本文なし |
 | **API-040**<br>過去の日記情報取得 | GET<br>`/diaries/memories` | クエリ `date` | 200<br>`MemoriesResponse` |
 
 ### 2.8 古紙
@@ -177,7 +179,7 @@
 | 項目 | Javaの型 | 必須 | 用途 |
 | --- | --- | --- | --- |
 | `memoId`、`tagId`、`imageId` | `Long` | 必須 | 各URLで操作するメモ、タグ、画像を指定する。 |
-| `diaryId` | `Long` | 必須 | 通常は日記記事ID。034・035では種別に応じた対象ID、039では報酬ページIDを表す。 |
+| `diaryId` | `Long` | 必須 | 通常は日記記事ID。034・035では種別に応じた対象ID、039と通知済みへの更新では報酬ページIDを表す。 |
 | `subDiaryId` | `Long` | 必須 | サブ日記フォルダID。030・032では記事の所属も確認する。 |
 | `tagIds` | `List<Long>` | 任意 | 006の絞り込み。例 `?tagIds=3&tagIds=5`。省略時は本人の対象メモ全件。 |
 | `targetType` | `DiaryTargetType` | 必須 | 034・035で `ENTRY`（記事）または `BOOK`（サブ日記フォルダ）を指定する。 |
@@ -342,10 +344,15 @@
 | `RewardPagesResponse` | `year` (`Integer`)<br>`month` (`Integer`)<br>`pages` (`List<RewardPageItem>`)<br>`archiveUnlocked` (`Boolean`) | ページごとの解放状況と過去月の閲覧可否。 |
 | `RewardPageItem` | `diaryId` (`Long`)<br>`pageNumber` (`Integer`)<br>`unlocked` (`Boolean`) | 報酬ページIDと1〜3のページ番号。本文は含めない。 |
 | `RewardPageResponse` | `diaryId` (`Long`)<br>`year` (`Integer`)<br>`month` (`Integer`)<br>`pageNumber` (`Integer`)<br>`content` (`String`) | 該当ページの閲覧権限を確認した場合のみ本文を返す。 |
+| `PendingRewardItem`（案） | `diaryId` (`Long`)<br>`year` (`Integer`)<br>`month` (`Integer`)<br>`pageNumber` (`Integer`) | 本人の未通知報酬のページID、対象年月、ページ番号。本文は含めない。 |
 | `MemoriesResponse` | `date` (`LocalDate`)<br>`hasRecords` (`Boolean`)<br>`items` (`List<MemoryItem>`) | 対象日、提示する記事の有無と一覧。該当なしなら `false` と空配列。 |
 | `MemoryItem` | `diaryId` (`Long`)<br>`title` (`String`)<br>`subDiaryId` (`Long`) | 本文・画像は返さない。メイン記事は `subDiaryId` が `null`。 |
 
 記録日数は、メイン・サブを合わせてその日に初めて記事を作成したときだけ1日加算する。編集、フォルダ作成、古紙の投稿は加算対象外。記事を削除しても日数は減らさない。1・7・15日で当月の第1〜3ページを順に解放し、いずれかの月に15日を達成すると登録前も含む公開済みの過去月のアーカイブを解放する。当月の未解放ページは引き続き閲覧できない。API-038の `unlocked` はページ個別の解放と過去月のアーカイブ権限を考慮し、API-039も同じ条件で判定する。
+
+新規記事の初回保存で解放した報酬は未通知とし、編集中は通知も自動遷移も行わない。日記側ホーム（SC-14）を開くたびに、前月以前を含む本人の未通知分を取得する。各ページの解放通知と管理者くんの台詞を表示した後、そのページの `diaryId` を指定して通知済みに更新する。保存や取得だけでは通知済みにしない。表示前にブラウザを閉じた場合は次回の表示対象に残し、通知済みのページは再通知しない。
+
+通知用APIのメソッド・URL・DTO名・項目名は外部IF設計3.7節に合わせた案とし、API番号を含めてAPI一覧と調整する。
 
 ### 4.5 古紙・画像
 
@@ -367,7 +374,7 @@ API-045は画像本体を返すため、JSONのDTOを作らない。例として
 | 共通・ヘルプ | `dialogue`、`helpItems` | `DialogueView`、`List<DialogueView>` | 初回案内、利用状況に合う台詞、操作方法 |
 | メモ側ホーム | `memos` | `List<MemoItem>` | 通常のメモのみ。回答待ちはAPI-015で取得 |
 | メモ編集 | `memo`、`availableTags` | `MemoDetailResponse`、`List<TagItem>` | 編集内容、選択可能なタグ |
-| 日記側ホーム | `progress`、`books`、`entries` | `ProgressResponse`、`List<SubDiaryItem>`、`List<DiaryItem>` | 月の状態、サブ日記、メイン記事。想起はAPI-040で別途取得 |
+| 日記側ホーム | `progress`、`books`、`entries` | `ProgressResponse`、`List<SubDiaryItem>`、`List<DiaryItem>` | 月の状態、サブ日記、メイン記事。未通知報酬は通知用API（案）、想起はAPI-040で別途取得 |
 | 日記記事の閲覧・編集 | `entry` | `DiaryDetailResponse` | メイン・サブ共通。サブ記事は親と記事の所属を検証して本文・画像・版番号を渡す |
 | 設定 | `settings` | `SettingsResponse` | 本人の確認モード |
 
