@@ -211,7 +211,7 @@ HTMLを返すクラスには `@Controller`、APIを受け付けるクラスに�
 | `DiaryTrashService` | `getTrash`、`restore`、`restoreSelected`、`purge`、`purgeSelected` で記事とフォルダを区別する。 | `diary_books`、`diary_entries`、`AttachmentService` |
 | `DiaryProgressService` | `recordDay` で記録日を追加し、`getProgress` で月ごとの日数、月の満ち具合、星の数を求める。 | `diary_record_days`、`RewardService` |
 | `RewardService` | `unlockRewards` は新規記事の初回保存時に当月の記録日数が1・7・15日に達した場合、該当ページを未通知（`notified_at` は `NULL`）で解放する。`getPages`、`getPage` で公開状態と本人のページ・アーカイブ解放履歴を確認する。<br>`getPendingNotifications` で本人の未通知分を前月以前も含めて取得する。`markNotified` で表示後に本人の該当ページの通知日時を記録する。通知済みの場合は日時を上書きしない。 | `diary_reward_contents`、`diary_reward_unlocks`、`diary_archive_unlocks` |
-| `MemoryService` | `getMemories` で日本時間で1年前の同月同日に本人が作成した未削除記事を取得する。対象がある場合は、利用者ごとの最終表示日の確認と更新を同じトランザクションで行い、同日に重複して提示しない。本文は閲覧選択後に取得する。 | `diary_entries`、`diary_books`、`user_settings` |
+| `MemoryService` | `getMemories` で日本時間を基準に1年前の同月同日に本人が作成した未削除記事を取得する。対象がある場合は、本人の `user_id` と日本時間の当日（`viewed_date`）で表示履歴の確認・登録を同一トランザクションで行う。新たに登録できた場合のみ対象記事の一覧を返し、同日中の重複表示を防ぐ。本文は閲覧選択後に取得する。 | `diary_entries`、`diary_books`、`diary_memory_views` |
 | `WastepaperService` | `post`、`getPapers`、`deleteAll`、`deleteExpired` で古紙を扱う。投稿後の編集・復元は行わない。 | `discarded_papers` |
 | `ImageService` | `uploadImage` で添付先・形式を確認し、必要な変換後に容量を検証する。`getImage`、`deleteImage`、`retryDeletion` で取得・削除・再試行を行う。 | `AttachmentService`、`ImageStorageService` |
 | `AttachmentService` | `checkOwner`、`registerAttachment`、`requestDeletion`、`finishDeletion`、`recordFailure` で所有者、添付枚数、削除状態を管理する。 | `attachments`、`memos`、`diary_entries`、`diary_books` |
@@ -267,7 +267,7 @@ Entityには `@Entity`、`@Table`、主キーには `@Id` を付ける。単独�
 | テーブル | Entity | Repository | 主な検索・更新内容 |
 | --- | --- | --- | --- |
 | `users` | `User` | `UserRepository` | メールアドレス検索、アカウント状態、ログイン日時 |
-| `user_settings` | `UserSetting` | `UserSettingRepository` | 本人の確認モード、過去の想起の最終表示日 |
+| `user_settings` | `UserSetting` | `UserSettingRepository` | 本人の確認モード |
 | `admin_dialogues` | `AdminDialogue` | `AdminDialogueRepository` | 表示条件に一致する有効な台詞・ヘルプ |
 | `memos` | `Memo` | `MemoRepository` | 本人のメモ、版番号、期限、回答待ち、削除理由、ゴミ箱 |
 | `tags` | `Tag` | `TagRepository` | 本人のタグ、名称の重複 |
@@ -280,6 +280,7 @@ Entityには `@Entity`、`@Table`、主キーには `@Id` を付ける。単独�
 | `diary_reward_contents` | `DiaryRewardContent` | `DiaryRewardContentRepository` | 対象月、必要日数、公開中の報酬ページ |
 | `diary_reward_unlocks` | `DiaryRewardUnlock` | `DiaryRewardUnlockRepository` | 本人の解放済みページ、未通知分の検索、通知日時（`notified_at`）が未設定の行のみ更新 |
 | `diary_archive_unlocks` | `DiaryArchiveUnlock` | `DiaryArchiveUnlockRepository` | 本人のアーカイブ解放状況 |
+| `diary_memory_views` | `DiaryMemoryView` | `DiaryMemoryViewRepository` | `user_id` と `viewed_date` による表示履歴の確認・登録。複合UNIQUE制約で同時アクセス時の重複登録を防ぐ。 |
 
 メモとタグは `MemoTag` を介して複数件ずつ関連する。日記帳1件には複数の記事が所属できる。画像1件の添付先はメモ1件または日記記事1件のいずれかである。ゴミ箱専用のテーブルは作らず、各記録の `deleted_at` と `trash_expires_at` を使う。
 
