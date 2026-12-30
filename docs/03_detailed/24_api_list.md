@@ -1028,7 +1028,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 管理者くんの日記解放状況取得 | GET | `/api/v1/manager-diaries` | なし | 対象年月（year、month） | なし | 対象年月<BR>各ページの解放状態<BR>アーカイブ解放状態 | 200 |
+| 管理者くんの日記解放状況取得 | GET | `/api/v1/manager-diaries` | なし | 対象年月（year、month） | なし | 対象年月<BR>各ページの情報<BR>報酬ページID<BR>ページ番号<BR>解放状態<BR>アーカイブ解放状態 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
@@ -1053,7 +1053,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 管理者くんの日記取得 | GET | `/api/v1/manager-diaries/{diaryId}` | diaryId | なし | なし | 日記ID<BR>対象年月<BR>ページ番号<BR>本文 | 200 |
+| 管理者くんの日記取得 | GET | `/api/v1/manager-diaries/{rewardContentId}` | rewardContentId | なし | なし | 日記ID<BR>対象年月<BR>ページ番号<BR>本文 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
