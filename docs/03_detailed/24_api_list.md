@@ -1,23 +1,5 @@
 # API一覧
 
-# 外部API一覧
-
-| ID | 名称 | 分類 | 用途 | 関連機能 |
-| --- | --- | --- | --- | --- |
-| EXT-API-001 | Spring Boot | FW | バックエンド開発 | 全機能 |
-| EXT-API-002 | Spring Security | FW | 認証・認可 | アカウント管理 |
-| EXT-API-003 | Spring Data JPA | FW | DB操作 | 全データ管理 |
-| EXT-API-004 | PostgreSQL | DBMS | データ管理 | 全データ管理 |
-| EXT-API-005 | BCrypt | ライブラリ・方式 | パスワード保護 | アカウント管理 |
-| EXT-API-006 | Fetch API | Web API | HTTP通信 | 全機能 |
-
-<BR>
-<BR>
-
-
-# 自作API一覧
-
-
 ## **API-001**
 
 ### **目的**
