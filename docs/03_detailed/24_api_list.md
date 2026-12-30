@@ -209,7 +209,12 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| メモ作成 | POST | `/api/v1/memos` | なし | なし | タイトル<BR>本文<BR>画像ID<BR>タグID<BR>自動削除設定 | 作成したメモID<BR>保存結果<BR>作成日時<BR>更新日時<BR>版番号 | 201 |
+| メモ作成 | POST | `/api/v1/memos` | なし | なし | タイトル<BR>本文<BR>タグID<BR>自動削除設定 | 作成したメモID<BR>保存結果<BR>作成日時<BR>更新日時<BR>版番号 | 201 |
+
+**Request Bodyの補足事項**
+- 初回保存時に画像IDは送信しない。
+- 初回保存前に選択した画像はブラウザ側で一時保持する。
+- メモの作成成功後、取得したメモIDを使用してAPI-044から画像をアップロードする。
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
@@ -606,7 +611,12 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| メイン日記作成 | POST | `/api/v1/diaries` | なし | なし | タイトル<BR>本文<BR>画像ID | 作成した日記ID<BR>保存結果<BR>作成日時<BR>更新日時<BR>版番号 | 201 |
+| メイン日記作成 | POST | `/api/v1/diaries` | なし | なし | タイトル<BR>本文 | 作成した日記ID<BR>保存結果<BR>作成日時<BR>更新日時<BR>版番号 | 201 |
+
+**Request Bodyの補足事項**
+- 初回保存時に画像IDは送信しない。
+- 初回保存前に選択した画像はブラウザ側で一時保持する。
+- メモの作成成功後、取得したメモIDを使用してAPI-044から画像をアップロードする。
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
@@ -769,7 +779,12 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| サブ日記内の日記作成 | POST | `/api/v1/sub-diaries/{subDiaryId}/entries` | subDiaryId | なし | タイトル、本文、画像ID | 作成した日記ID<BR>保存結果 | 201 |
+| サブ日記内の日記作成 | POST | `/api/v1/sub-diaries/{subDiaryId}/entries` | subDiaryId | なし | タイトル<BR>本文 | 作成した日記ID<BR>保存結果 | 201 |
+
+**Request Bodyの補足事項**
+- 初回保存時に画像IDは送信しない。
+- 初回保存前に選択した画像はブラウザ側で一時保持する。
+- メモの作成成功後、取得したメモIDを使用してAPI-044から画像をアップロードする。
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
