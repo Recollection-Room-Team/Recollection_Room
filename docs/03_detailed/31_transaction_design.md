@@ -138,16 +138,16 @@
 ### 2-8. FR-12：自動削除前の確認
 
 1. 確認画面で提示した対象メモIDの集合と、ユーザーが「残す」「消す」を回答したメモIDの集合が一致することを確認する（不一致時は確定せずエラー返却。全件揃うまで完了扱いにしない：未決まとめ C-2 ①）。
-2. 対象 `memos` を主キー昇順で `SELECT ... FOR UPDATE` によりロックし、所有者・最新の状態・`deletion_reason`・保持期限（`trash_expires_at`）・完全削除開始状態（`purge_requested_at`）を再確認する。
+2. 対象 `memos` を主キー昇順で `SELECT ... FOR UPDATE` によりロックし、所有者・最新の状態・`memo_type`・`confirmation_status`・`deletion_reason`・保持期限（`trash_expires_at`）・完全削除開始状態（`purge_requested_at`）を再確認する。
 3. 「残す」選択メモ：再確認した状態に応じて以下のように処理する（更新時は `version` 整合／直接UPDATEの場合は `version = version + 1`）。
-  - 回答待ち（`PENDING`・未削除）：`memo_type = 'PERMANENT'`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`deletion_reason = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
-  - `AUTO_DELETE` による削除済み（ゴミ箱存在・保存期限内・`purge_requested_at IS NULL`）：永続メモとして復元し、`memo_type = 'PERMANENT'`、`deleted_at = NULL`、`trash_expires_at = NULL`、`deletion_reason = NULL`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
-  - `MANUAL_DELETE` による削除済み：復元せず、削除済みである旨を通知する。
-  - 完全削除済み・完全削除処理中（`purge_requested_at IS NOT NULL`）：復元しない（復元不可である旨を通知する）。
-4. 「消す」選択メモ：再確認した状態に応じて以下のように処理する（未決まとめ C-2 ②）。
-  - 未削除（`deleted_at IS NULL`）：同一トランザクション内で `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deletion_reason = 'CONFIRM_DELETE'`、`confirmation_status = 'CONFIRMED_DELETE'`（直接UPDATE時は `version = version + 1`）に更新する。
-  - 既に `AUTO_DELETE` によってゴミ箱へ移動済み：処理済みとして扱い、`deleted_at`、`trash_expires_at`、`deletion_reason` は変更しない（`confirmation_status` は対象外として据え置くか同期方針に従う）。
-  - 手動削除済み・完全削除済み・完全削除処理中（`purge_requested_at IS NOT NULL`）：削除処理の対象外とし、競合ルールに従う。
+   - 回答待ち（`memo_type = 'AUTO_DELETE'`・`confirmation_status = 'PENDING'`・未削除）：`memo_type = 'PERMANENT'`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`deletion_reason = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
+   - `AUTO_DELETE` による削除済み（ゴミ箱存在・保存期限内・`purge_requested_at IS NULL`）：永続メモとして復元し、`memo_type = 'PERMANENT'`、`deleted_at = NULL`、`trash_expires_at = NULL`、`deletion_reason = NULL`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
+   - `MANUAL_DELETE` による削除済み：復元せず、削除済みである旨を通知する。
+   - 完全削除済み・完全削除処理中（`purge_requested_at IS NOT NULL`）：復元しない（復元不可である旨を通知する）。
+4. 「消す」選択メモ：再確認した最新状態に応じて以下のように処理する（未決まとめ C-2 ②）。
+   - 回答待ち（`memo_type = 'AUTO_DELETE'`・`confirmation_status = 'PENDING'`・`deleted_at IS NULL`・`purge_requested_at IS NULL`）：同一トランザクション内で `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deletion_reason = 'CONFIRM_DELETE'`、`confirmation_status = 'CONFIRMED_DELETE'`（直接UPDATE時は `version = version + 1`）に更新する。
+   - 既に `AUTO_DELETE` によってゴミ箱へ移動済み（`deleted_at IS NOT NULL`・`deletion_reason = 'AUTO_DELETE'`・`purge_requested_at IS NULL`）：処理済みとして扱い、`deleted_at`、`trash_expires_at`、`deletion_reason` は変更しない。
+   - 上記の新たなゴミ箱移動条件を満たさないメモ（別端末で回答確定済み、手動削除済み、完全削除済み・完全削除処理中など）：古い回答による状態の上書きは行わず、最新状態を維持する。
 
 ### 2-9. FR-13：確認モード切り替え
 
