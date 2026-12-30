@@ -11,14 +11,14 @@
 | 5 | FR-09 | メモの手動削除 | メモの論理削除時に削除日時・保存期限・削除理由（`MANUAL_DELETE`）を同一トランザクションで設定し、版番号整合を維持する。 |
 | 6 | FR-10 | メモのゴミ箱・復元／完全削除 | `purge_requested_at` を用いた完全削除開始・復元整合性確保、ゴミ箱からの復元（永続化・`deletion_reason` クリア・版番号整合）および物理削除を行う。 |
 | 7 | FR-11 | 自動削除メモ（カウント開始・解除・期限到達） | 編集画面離脱時のカウント開始・更新、自動削除解除による永続メモ化、および期限到達時の全体設定に応じた状態遷移を行う。 |
-| 8 | FR-12 | 自動削除前の確認 | 対象メモID集合の一致確認・再検証のうえ、「残す」「消す」の回答確定および `deletion_reason`・`confirmation_status`・`purge_requested_at` に応じた状態遷移を行う。 |
+| 8 | FR-12 | 自動削除前の確認 | 対象メモID集合の一致確認・再検証のうえ、「残す」「消す」の回答確定および `deletion_reason`・`confirmation_status`・`purge_requested_at`・`version` に応じた状態遷移を行う。 |
 | 9 | FR-13 | 確認モード切り替え | ユーザー設定行の先行ロック・更新と、`CONFIRM→AUTO` 変更時の期限切れ自動削除メモのゴミ箱移動（`AUTO_DELETE`）を行う。 |
 | 10 | FR-15 | タグ分類 | メモへのタグ紐付けの追加・変更（メモ保存TX内または版番号整合を伴う更新）、およびタグ自体の削除を行う。 |
 | 11 | FR-17 | 日記作成・編集（自動保存） | 日記記事の保存（JPA `@Version` による楽観ロック・削除済みガード・複合FK整合）を行い、新規作成時のみJST基準の記録日・報酬・アーカイブ解放判定を実行する。 |
 | 12 | FR-18 | 日記の手動削除 | サブ日記（`book_type = 'SUB'`）およびメイン・サブ日記記事単体の論理削除（`deleted_with_book` 制御）を行う。 |
 | 13 | FR-19 | 日記のゴミ箱・復元／完全削除 | サブ日記およびメイン・サブ日記記事単体の復元・完全削除（`purge_requested_at` と `deleted_with_book` に基づく整合性確保）を行う。 |
 | 14 | FR-25 | 古紙の自動削除 | 投稿から24時間経過した古紙を `discarded_papers` から直接物理削除する。 |
-| 15 | FR-27 | 古紙の一括削除 | 対象ユーザーの投稿済み古紙レコードを全件物理削除する。 |
+| 15 | FR-27 | 古紙の一括削除 | 対象ユーザーの投稿済み古紙レコードのうち期限内のものを一括物理削除する（自動削除済みは対象外）。 |
 
 ---
 
@@ -78,10 +78,10 @@
 
 1. クライアントから送信されたメモ内容・自動削除設定・タグ指定と、受信した `version`（`Long`）を受け取る。
 2. API-008・009 による1回の保存要求に含まれる以下のDB更新を、**同一トランザクション**内で処理する（いずれかが失敗した場合は保存要求全体をロールバック）。
-   - メモ本体の作成・更新（既存更新時は `memo_id`、`user_id`、`deleted_at IS NULL` を確認し、受信した `version` と取得したEntityの `version` を照合する）
-   - 自動削除設定の更新
-   - 指定されたタグの関連付け・解除（タグ付け替えのみの更新も含む）
-   - `version` の更新（`version BIGINT NOT NULL DEFAULT 0` を使用し、JPAの `Long` 型 `@Version` で管理。アプリケーション側での手動加算と重複させない）
+  - メモ本体の作成・更新（既存更新時は `memo_id`、`user_id`、`deleted_at IS NULL` を確認し、受信した `version` と取得したEntityの `version` を照合する）
+  - 自動削除設定の更新
+  - 指定されたタグの関連付け・解除（タグ付け替えのみの更新も含む）
+  - `version` の更新（`version BIGINT NOT NULL DEFAULT 0` を使用し、JPAの `Long` 型 `@Version` で管理。アプリケーション側での手動加算と重複させない）
 3. 照合後に他の更新が入った場合も保存時（コミット／FLUSH時）に競合を検知し、更新をロールバックして `409 Conflict` を返す。更新件数が0件の場合も競合または削除済みとして扱う。
 4. 新規作成時は `memos` テーブルへINSERTする（`version` はDB側のデフォルト値 `0` を使用する）。
 5. 成功時は最新の `version` を返却する。なお、編集画面離脱時の期限確定処理やタグ自体の削除など別操作は個別のトランザクションでよい。
@@ -91,25 +91,25 @@
 ### 2-5. FR-09：メモの手動削除
 
 1. 対象メモの所有権・未削除状態（`deleted_at IS NULL`）および送信された `version`（古い編集要求の検出用）を確認する。
-2. 同一トランザクション内で `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deletion_reason = 'MANUAL_DELETE'` を更新し、一括UPDATE等 `@Version` を経由しない場合でも版番号の整合性を維持する。
+2. 同一トランザクション内で `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deletion_reason = 'MANUAL_DELETE'` を更新する。JPQL/SQLによる直接UPDATEを行う場合は `version = version + 1` を明示し、版番号の整合性を維持する。
 
 ### 2-6. FR-10：メモのゴミ箱・復元／完全削除
 
 - **【復元時（個別復元・一括復元に共通）】**
   1. 対象メモを行ロック（`SELECT ... FOR UPDATE`）し、以下の条件を確認する。
-     - ログインユーザー本人のデータである。
-     - ゴミ箱に存在する（`deleted_at IS NOT NULL`）。
-     - 保存期限内である（`trash_expires_at > NOW()`）。
-     - `purge_requested_at IS NULL` である。
-  2. 同一トランザクション内で以下を更新する（版番号の整合性を維持し、古い編集要求を検出できるようにする）。
-     - `memo_type = 'PERMANENT'`
-     - `deleted_at = NULL`
-     - `trash_expires_at = NULL`
-     - `deletion_reason = NULL`
-     - `auto_delete_days = NULL`
-     - `countdown_started_at = NULL`
-     - `delete_expires_at = NULL`
-     - `confirmation_status = 'NOT_REQUIRED'`
+    - ログインユーザー本人のデータである。
+    - ゴミ箱に存在する（`deleted_at IS NOT NULL`）。
+    - 保存期限内である（`trash_expires_at > NOW()`）。
+    - `purge_requested_at IS NULL` である。
+  2. 同一トランザクション内で以下を更新する（直接UPDATEの場合は `version = version + 1` を明示し、古い編集要求を検出できるようにする）。
+    - `memo_type = 'PERMANENT'`
+    - `deleted_at = NULL`
+    - `trash_expires_at = NULL`
+    - `deletion_reason = NULL`
+    - `auto_delete_days = NULL`
+    - `countdown_started_at = NULL`
+    - `delete_expires_at = NULL`
+    - `confirmation_status = 'NOT_REQUIRED'`
 
 - **【完全削除（物理削除）開始時】**
   1. 対象メモを行ロック（`SELECT ... FOR UPDATE`）する。
@@ -122,7 +122,7 @@
 
 - **【カウント開始・更新時】**
   1. 自動削除が有効な状態でメモの編集画面を離れた時点を、カウント開始時刻とする。
-  2. 編集画面の離脱を検知できない場合は、最後の保存完了時刻をカウント開始時刻とする。
+  2. 編集画面の離脱を検知できない場合や保存失敗時は、最後の保存完了時刻をカウント開始時刻とする（未決まとめ C-1 ①）。
   3. 対象メモ（`user_id`、`deleted_at IS NULL`）について、`memo_type = 'AUTO_DELETE'`、`auto_delete_days`（1または3）、`countdown_started_at`、`delete_expires_at`、`confirmation_status = 'NOT_REQUIRED'` を更新する（メモ保存TXに含まれない単独の期限確定処理は別TXで実行可能）。
   4. 既に自動削除期限が設定されているメモを再編集した場合、保存されている自動削除期限は更新しない。
   5. 削除期限は、カウント開始時刻に設定期間（24時間または72時間）を加算して算出する。なお、設定期間を変更する場合は、一度自動削除を解除してから再設定する。
@@ -137,16 +137,17 @@
 
 ### 2-8. FR-12：自動削除前の確認
 
-1. 確認画面で提示した対象メモIDの集合と、ユーザーが「残す」「消す」を回答したメモIDの集合が一致することを確認する（不一致時は確定せずエラー返却）。
+1. 確認画面で提示した対象メモIDの集合と、ユーザーが「残す」「消す」を回答したメモIDの集合が一致することを確認する（不一致時は確定せずエラー返却。全件揃うまで完了扱いにしない：未決まとめ C-2 ①）。
 2. 対象 `memos` を主キー昇順で `SELECT ... FOR UPDATE` によりロックし、所有者・最新の状態・`deletion_reason`・保持期限（`trash_expires_at`）・完全削除開始状態（`purge_requested_at`）を再確認する。
-3. 「残す」選択メモ：再確認した状態に応じて以下のように処理する。
-   - 回答待ち（`PENDING`・未削除）：`memo_type = 'PERMANENT'`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`deletion_reason = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
-   - `AUTO_DELETE` による削除済み（ゴミ箱存在・保存期限内・`purge_requested_at IS NULL`）：永続メモとして復元し、`memo_type = 'PERMANENT'`、`deleted_at = NULL`、`trash_expires_at = NULL`、`deletion_reason = NULL`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
-   - `MANUAL_DELETE` による削除済み：復元せず、削除済みである旨を通知する。
-   - 完全削除済み・完全削除処理中（`purge_requested_at IS NOT NULL`）：復元しない（復元不可である旨を通知する）。
-4. 「消す」選択メモ：再確認した状態に応じて以下のように処理する。
-   - 未削除（`deleted_at IS NULL`）：同一トランザクション内で `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deletion_reason = 'CONFIRM_DELETE'`、`confirmation_status = 'CONFIRMED_DELETE'` に更新する。
-   - 既に `AUTO_DELETE` によってゴミ箱へ移動済み：処理済みとして扱い、`deleted_at`、`trash_expires_at`、`deletion_reason` は変更しない（`confirmation_status` は必要に応じて `CONFIRMED_DELETE` へ同期するか、対象外として据え置く）。
+3. 「残す」選択メモ：再確認した状態に応じて以下のように処理する（更新時は `version` 整合／直接UPDATEの場合は `version = version + 1`）。
+  - 回答待ち（`PENDING`・未削除）：`memo_type = 'PERMANENT'`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`deletion_reason = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
+  - `AUTO_DELETE` による削除済み（ゴミ箱存在・保存期限内・`purge_requested_at IS NULL`）：永続メモとして復元し、`memo_type = 'PERMANENT'`、`deleted_at = NULL`、`trash_expires_at = NULL`、`deletion_reason = NULL`、`auto_delete_days = NULL`、`countdown_started_at = NULL`、`delete_expires_at = NULL`、`confirmation_status = 'CONFIRMED_KEEP'` に更新する。
+  - `MANUAL_DELETE` による削除済み：復元せず、削除済みである旨を通知する。
+  - 完全削除済み・完全削除処理中（`purge_requested_at IS NOT NULL`）：復元しない（復元不可である旨を通知する）。
+4. 「消す」選択メモ：再確認した状態に応じて以下のように処理する（未決まとめ C-2 ②）。
+  - 未削除（`deleted_at IS NULL`）：同一トランザクション内で `deleted_at = NOW()`、`trash_expires_at = NOW() + 30日`、`deletion_reason = 'CONFIRM_DELETE'`、`confirmation_status = 'CONFIRMED_DELETE'`（直接UPDATE時は `version = version + 1`）に更新する。
+  - 既に `AUTO_DELETE` によってゴミ箱へ移動済み：処理済みとして扱い、`deleted_at`、`trash_expires_at`、`deletion_reason` は変更しない（`confirmation_status` は対象外として据え置くか同期方針に従う）。
+  - 手動削除済み・完全削除済み・完全削除処理中（`purge_requested_at IS NOT NULL`）：削除処理の対象外とし、競合ルールに従う。
 
 ### 2-9. FR-13：確認モード切り替え
 
@@ -208,7 +209,7 @@
 
 ### 2-15. FR-27：古紙の一括削除
 
-1. 認証済みユーザーの `user_id` を条件に、`discarded_papers` テーブルから全レコードを一括で物理削除する。
+1. 認証済みユーザーの `user_id` を条件とし、削除期限未到達（自動削除済みでない）の `discarded_papers` レコードを一括で物理削除する（未決まとめ H-2 ①）。
 
 ---
 
@@ -223,14 +224,14 @@
 | FR-09 | 手動削除のDB更新開始直前 | `memos`（UPDATE: `deleted_at`、`trash_expires_at`、`deletion_reason = 'MANUAL_DELETE'`、版番号整合） | COMMIT。 | DBエラー、例外発生時。 | 404 Not Found / 409 Conflict（競合） |
 | FR-10 | 対象行ロック取得直前 | 復元：`memos`（UPDATE: 永続化・`deletion_reason = NULL`・版番号整合）<br>完全削除開始：`memos`（UPDATE: `purge_requested_at`）、`attachments`（UPDATE: `PENDING`）または画像なし時 `memo_tags`/`memos`（DELETE） | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（競合・完全削除中・復元不可） |
 | FR-11 | カウント開始・更新・解除または期限到達処理のDB更新開始直前 | `user_settings`（SELECT FOR UPDATE ※期限到達時）、`memos`（UPDATE: 種別・期限・状態・`deletion_reason`） | COMMITし、更新後状態を返却。 | DBエラー、例外発生時。 | 400 Bad Request / 404 Not Found |
-| FR-12 | 対象メモID集合の一致確認後、行ロック取得直前 | `memos`（UPDATE: 永続化/論理削除、`deletion_reason`、`confirmation_status`） | 全対象メモ反映後にCOMMITし、確認画面を閉じる。 | 一部でもDBエラー・例外が発生した場合。 | 400 Bad Request（対象集合不一致） / 409 Conflict / 500 Internal Server Error |
+| FR-12 | 対象メモID集合の一致確認後、行ロック取得直前 | `memos`（UPDATE: 永続化/論理削除、`deletion_reason`、`confirmation_status`、版番号整合） | 全件回答が揃い全対象メモ反映後にCOMMITし、確認画面を閉じる。 | 一部でもDBエラー・競合・例外が発生した場合（全件未完了扱い）。 | 400 Bad Request（対象集合不一致） / 409 Conflict / 500 Internal Server Error |
 | FR-13 | `user_settings` 行ロック取得直前 | `user_settings`（SELECT FOR UPDATE / UPDATE）、`memos`（UPDATE ※CONFIRM→AUTO時のみ、`deletion_reason = 'AUTO_DELETE'`） | COMMITし、設定変更完了を返却。 | DBエラー、例外発生時。 | 400 Bad Request / 500 Internal Server Error |
 | FR-15 | `memo_tags` / `tags` 更新開始直前（メモ保存内はFR-08と同一TX） | 紐付け：`memo_tags`（DELETE/INSERT）・`memos`（`version` 更新）<br>削除：`memo_tags`、`tags`（DELETE） | COMMIT。 | 複合FK違反、楽観ロック競合、DBエラー、例外発生時。 | 400 Bad Request / 404 Not Found / 409 Conflict |
 | FR-17 | 対象ユーザーの `users` 行ロック取得直前 | `users`（SELECT FOR UPDATE）、`diary_entries`（INSERT/UPDATE・`version`）、新規時のみ `diary_record_days`・`diary_reward_unlocks`・`diary_archive_unlocks`（INSERT） | COMMITし、最新 `version`（および新規作成時は解放された報酬・アーカイブ情報）を返却。 | DBエラー、楽観ロック競合、制約違反、例外発生時。 | 409 Conflict（競合） / 403 Forbidden（対象外日記帳） |
 | FR-18 | サブ日記または記事単体の論理削除開始直前 | `diary_books`（UPDATE）、`diary_entries`（UPDATE: `deleted_with_book` 制御） | COMMIT。 | DBエラー、例外発生時。 | 400 Bad Request（MAIN削除不可） / 404 Not Found |
 | FR-19 | 対象行ロック取得直前 | 復元：`diary_books`、`diary_entries`（UPDATE）<br>完全削除開始：`diary_books` / `diary_entries`（UPDATE: `purge_requested_at`）、`attachments`（UPDATE: `PENDING`）または画像なし時 DELETE | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（完全削除中・復元不可） |
 | FR-25 | 古紙期限切れバッチのDELETE実行直前 | `discarded_papers`（DELETE: 24時間経過分） | COMMIT。 | DBエラー、例外発生時。 | 500 Internal Server Error |
-| FR-27 | `discarded_papers` DELETE実行直前 | `discarded_papers`（DELETE） | COMMITし、削除完了を返却。 | DBエラー、例外発生時。 | 500 Internal Server Error |
+| FR-27 | `discarded_papers` DELETE実行直前 | `discarded_papers`（DELETE: 期限内対象のみ） | COMMITし、削除完了を返却。 | DBエラー、例外発生時。 | 500 Internal Server Error |
 
 ---
 
@@ -244,14 +245,14 @@
 - **FR-09**：`[BEGIN]` → `memos UPDATE(deleted_at, trash_expires_at, deletion_reason='MANUAL_DELETE', 版番号整合)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-10**：`[BEGIN]` → `memos FOR UPDATE` → (復元：`purge_requested_at IS NULL`・期限確認後 `memos UPDATE(版番号整合)` / 完全削除：`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし `memo_tags/memos DELETE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-11**：`[BEGIN]` → (期限到達時) `user_settings FOR UPDATE` → `AUTO/CONFIRM分岐` → `memos UPDATE(AUTO_DELETE/PERMANENT/PENDING/AUTO_DELETEゴミ箱移動)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-12**：`対象ID集合一致確認` → `[BEGIN]` → `対象memos FOR UPDATE(PK昇順)` → `状態・deletion_reason・保持期限・purge再確認` → `残す/消す分岐UPDATE(confirmation_status含む)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
+- **FR-12**：`対象ID集合一致確認` → `[BEGIN]` → `対象memos FOR UPDATE(PK昇順)` → `状態・deletion_reason・保持期限・purge再確認` → `残す/消す分岐UPDATE(confirmation_status・版番号整合含む)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-13**：`[BEGIN]` → `user_settings FOR UPDATE & UPDATE` → (CONFIRM→AUTO時) `期限切れ自動削除memosを一括UPDATE(deletion_reason='AUTO_DELETE')` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-15**：`[BEGIN]` → `memo_tags DELETE` → `memo_tags INSERT`・`memos version更新`（または別TXで `tags DELETE`） → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-17**：`[BEGIN]` → `users FOR UPDATE(ユーザー単位の排他制御)` → `diary_books所有権・削除状態確認` → `diary_entries INSERT/UPDATE(deleted_at IS NULL, @Version照合)` → (新規時のみ) `diary_record_days INSERT` → `JST当月件数SELECT` → `diary_reward_unlocks INSERT` → `diary_archive_unlocks INSERT` → `[COMMIT]`（※競合・例外時：`[ROLLBACK]` / 409 Conflict）
 - **FR-18**：`[BEGIN]` → (フォルダ：`diary_books(SUB) UPDATE` → 未削除記事 `deleted_with_book=TRUE` / 単体：記事 `deleted_with_book=FALSE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-19**：`[BEGIN]` → `対象行FOR UPDATE(親フォルダ状態・purge確認)` → (復元：`deleted_with_book=TRUE` 記事等復元 / 完全削除：`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし物理削除) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-25**：`[BEGIN]` → `discarded_papers DELETE (created_at <= NOW() - 24h)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-27**：`[BEGIN]` → `discarded_papers DELETE (WHERE user_id = ?)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
+- **FR-27**：`[BEGIN]` → `discarded_papers DELETE (WHERE user_id = ? AND 期限内)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 
 ---
 
@@ -277,11 +278,14 @@
 - `diary_record_days`、`diary_reward_unlocks`、`diary_archive_unlocks` のINSERTは `ON CONFLICT DO NOTHING` を用いる。
   - 確認モードは `user_settings.auto_delete_confirmation_mode` の全体設定のみを適用する。
 
-7. **物理削除バッチ（期限切れ処理）**
+7. **未決事項の扱い（30日境界・復元後の並び順）**
+- ゴミ箱の30日経過の時刻境界（D-2/E-2/D-3/E-3）および復元後の `updated_at`・並び順（D-2 ②）は「改めて検討」のため、現行の30日・主キー昇順ロック設計を維持しつつ、合意後に判定クエリと定期処理（バッチ）へ反映する。
+
+8. **物理削除バッチ（期限切れ処理）**
 - 30日経過したゴミ箱データ（`memos` / `diary_books` / `diary_entries`）は、完全削除開始（`purge_requested_at` 設定・`attachments` の `PENDING` 更新）→ `uploads/images/` ファイル削除 → `attachments` 行削除 → 親レコード物理削除のフローを踏む。サーバー再起動後も `purge_requested_at` を参照して未完了処理を再開する。
 - 24時間経過した古紙（`discarded_papers`）は画像添付非対応のため、`discarded_papers` から直接物理削除する。
 
-8. **Spring Bootトランザクション管理方針**
+9. **Spring Bootトランザクション管理方針**
 - Service層の `public` メソッドを基本境界とし、`@Transactional(rollbackFor = Exception.class)` を付与する（既定の `Propagation.REQUIRED` を使用）。
   - パスワードハッシュ化、HEIC→JPEG変換、ローカルファイル（`uploads/images/`）I/Oはトランザクション外のコンポーネントへ分離し、DB接続・ロックの長期保持を防ぐ。
   - ファイル削除失敗時の `FAILED` 記録やリトライ回数更新、監査ログなど親TXの成否と切り離したい更新は別Serviceへ分離し、`Propagation.REQUIRES_NEW` を適用する。
