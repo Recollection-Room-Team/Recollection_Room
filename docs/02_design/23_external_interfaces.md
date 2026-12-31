@@ -154,15 +154,17 @@ API-001・002の登録・ログインもFetch APIでJSONを送り、成功後に
 
 ### 3.1 アカウント・設定
 
-SC-01〜05・26・27・34 ／ FR-01〜06・13 ／ UC-01〜05
+| 関連画面ID | 関連機能要件ID | 関連ユースケースID |
+| --- | --- | --- |
+| SC-01〜05・26・27・34 | FR-01〜06・13 | UC-01〜05 |
 
-| API・操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
-| --- | --- | --- | --- | --- |
-| **API-001**<br>アカウント登録<br>FR-01 | POST<br>`/auth/register` | `email`, `password`, `passwordConfirmation` | 201<br>`success`, `userId`, `createdAt`, `updatedAt` | 400・409・422・500 |
-| **API-002**<br>ログイン<br>FR-02 | POST<br>`/auth/login` | `email`, `password` | 200<br>`success`, `userId` | 400・401・422・500 |
-| **API-003**<br>ログアウト<br>FR-03 | POST<br>`/auth/logout` | — | 204<br>— | 401・500 |
-| **API-004**<br>設定取得<br>FR-05 | GET<br>`/settings` | — | 200<br>`confirmationMode` | 401・500 |
-| **API-005**<br>設定変更<br>FR-05 | PUT<br>`/settings` | `confirmationMode` | 200<br>`success` | 400・401・422・500 |
+| API ID | 操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
+| --- | --- | --- | --- | --- | --- |
+| **API-001** | アカウント登録<br>FR-01 | POST<br>`/auth/register` | `email`, `password`, `passwordConfirmation` | 201<br>`success`, `userId`, `createdAt`, `updatedAt` | 400・409・422・500 |
+| **API-002** | ログイン<br>FR-02 | POST<br>`/auth/login` | `email`, `password` | 200<br>`success`, `userId` | 400・401・422・500 |
+| **API-003** | ログアウト<br>FR-03 | POST<br>`/auth/logout` | — | 204<br>— | 401・500 |
+| **API-004** | 設定取得<br>FR-05 | GET<br>`/settings` | — | 200<br>`confirmationMode` | 401・500 |
+| **API-005** | 設定変更<br>FR-05 | PUT<br>`/settings` | `confirmationMode` | 200<br>`success` | 400・401・422・500 |
 
 | 入力項目 | 型 | 必須 | 内容 |
 | --- | --- | --- | --- |
@@ -175,15 +177,17 @@ SC-01〜05・26・27・34 ／ FR-01〜06・13 ／ UC-01〜05
 
 ### 3.2 メモの一覧・作成・更新・削除
 
-SC-07・08・10・11・31・33・35 ／ FR-07〜09・11・14・15 ／ UC-06〜12・15
+| 関連画面ID | 関連機能要件ID | 関連ユースケースID |
+| --- | --- | --- |
+| SC-07・08・10・11・31・33・35 | FR-07〜09・11・14・15 | UC-06〜12・15 |
 
-| API・操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
-| --- | --- | --- | --- | --- |
-| **API-006**<br>メモ一覧取得<br>FR-14 | GET<br>`/memos` | クエリ：`tagIds` | 200<br>一覧：`memoId`, `title`, `contentPreview`, `createdAt`, `updatedAt`, `autoDelete` | 401・500 |
-| **API-007**<br>メモ詳細取得<br>FR-08・14 | GET<br>`/memos/{memoId}` | — | 200<br>`memoId`, `title`, `content`, `images`, `tags`, `autoDelete`, `durationHours`, `createdAt`, `updatedAt`, `version` | 401・404・500 |
-| **API-008**<br>メモ作成<br>FR-07・08・11・15 | POST<br>`/memos` | `title`, `content`, `autoDelete`, `durationHours`, `tagIds` | 201<br>`memoId`, `success`, `createdAt`, `updatedAt`, `version` | 400・401・404・422・500 |
-| **API-009**<br>メモ更新<br>FR-07・08・11・15 | PUT<br>`/memos/{memoId}` | `title`, `content`, `autoDelete`, `durationHours`, `tagIds`, `imageIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
-| **API-010**<br>メモ削除<br>FR-09 | DELETE<br>`/memos/{memoId}` | — | 200<br>`success`, `deletedAt` | 401・404・500 |
+| API ID | 操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
+| --- | --- | --- | --- | --- | --- |
+| **API-006** | メモ一覧取得<br>FR-14 | GET<br>`/memos` | クエリ：`tagIds` | 200<br>一覧：`memoId`, `title`, `contentPreview`, `createdAt`, `updatedAt`, `autoDelete` | 401・500 |
+| **API-007** | メモ詳細取得<br>FR-08・14 | GET<br>`/memos/{memoId}` | — | 200<br>`memoId`, `title`, `content`, `images`, `tags`, `autoDelete`, `durationHours`, `createdAt`, `updatedAt`, `version` | 401・404・500 |
+| **API-008** | メモ作成<br>FR-07・08・11・15 | POST<br>`/memos` | `title`, `content`, `autoDelete`, `durationHours`, `tagIds` | 201<br>`memoId`, `success`, `createdAt`, `updatedAt`, `version` | 400・401・404・422・500 |
+| **API-009** | メモ更新<br>FR-07・08・11・15 | PUT<br>`/memos/{memoId}` | `title`, `content`, `autoDelete`, `durationHours`, `tagIds`, `imageIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
+| **API-010** | メモ削除<br>FR-09 | DELETE<br>`/memos/{memoId}` | — | 200<br>`success`, `deletedAt` | 401・404・500 |
 
 | 入力項目 | 型 | 必須 | 内容 |
 | --- | --- | --- | --- |
@@ -199,16 +203,18 @@ SC-07・08・10・11・31・33・35 ／ FR-07〜09・11・14・15 ／ UC-06〜12
 
 ### 3.3 メモのゴミ箱・期限切れの確認
 
-SC-05・06・12・13・34 ／ FR-10・12・13 ／ UC-13・14・16・17・35・36
+| 関連画面ID | 関連機能要件ID | 関連ユースケースID |
+| --- | --- | --- |
+| SC-05・06・12・13・34 | FR-10・12・13 | UC-13・14・16・17・35・36 |
 
-| API・操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
-| --- | --- | --- | --- | --- |
-| **API-011**<br>メモのゴミ箱一覧取得<br>FR-10 | GET<br>`/memo-trash` | — | 200<br>一覧：`memoId`, `title`, `deletedAt`, `purgeAt` | 401・500 |
-| **API-012**<br>メモ復元<br>FR-10 | POST<br>`/memo-trash/{memoId}/restore` | — | 200<br>`success` | 401・404・409・500 |
-| **API-013**<br>メモ完全削除<br>FR-10 | DELETE<br>`/memo-trash/{memoId}` | — | 204<br>— | 401・404・500 |
-| **API-014**<br>メモ一括完全削除<br>FR-10 | DELETE<br>`/memo-trash` | `memoIds` | 200<br>`success`, `deletedCount` | 400・401・404・500 |
-| **API-015**<br>期限切れメモ取得<br>FR-12・13 | GET<br>`/memos/expiration-pending` | — | 200<br>一覧：`memoId`, `title`, `content`, `expiresAt` | 401・500 |
-| **API-016**<br>期限切れメモの処理決定<br>FR-12・13 | POST<br>`/memos/expiration-decisions` | `decisions` | 200<br>`results` | 400・401・404・409・422・500 |
+| API ID | 操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
+| --- | --- | --- | --- | --- | --- |
+| **API-011** | メモのゴミ箱一覧取得<br>FR-10 | GET<br>`/memo-trash` | — | 200<br>一覧：`memoId`, `title`, `deletedAt`, `purgeAt` | 401・500 |
+| **API-012** | メモ復元<br>FR-10 | POST<br>`/memo-trash/{memoId}/restore` | — | 200<br>`success` | 401・404・409・500 |
+| **API-013** | メモ完全削除<br>FR-10 | DELETE<br>`/memo-trash/{memoId}` | — | 204<br>— | 401・404・500 |
+| **API-014** | メモ一括完全削除<br>FR-10 | DELETE<br>`/memo-trash` | `memoIds` | 200<br>`success`, `deletedCount` | 400・401・404・500 |
+| **API-015** | 期限切れメモ取得<br>FR-12・13 | GET<br>`/memos/expiration-pending` | — | 200<br>一覧：`memoId`, `title`, `content`, `expiresAt` | 401・500 |
+| **API-016** | 期限切れメモの処理決定<br>FR-12・13 | POST<br>`/memos/expiration-decisions` | `decisions` | 200<br>`results` | 400・401・404・409・422・500 |
 
 | 入力項目 | 型 | 必須 | 内容 |
 | --- | --- | --- | --- |
@@ -243,35 +249,39 @@ SC-05・06・12・13・34 ／ FR-10・12・13 ／ UC-13・14・16・17・35・36
 
 ### 3.4 タグ（追加機能）
 
-SC-07・10 ／ FR-15 ／ UC-09・10
+| 関連画面ID | 関連機能要件ID | 関連ユースケースID |
+| --- | --- | --- |
+| SC-07・10 | FR-15 | UC-09・10 |
 
-| API・操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
-| --- | --- | --- | --- | --- |
-| **API-017**<br>タグ一覧取得<br>FR-15 | GET<br>`/tags` | — | 200<br>一覧：`tagId`, `name` | 401・500 |
-| **API-018**<br>タグ作成<br>FR-15 | POST<br>`/tags` | `name` | 201<br>`tagId`, `name` | 400・401・422・500 |
-| **API-019**<br>タグ更新<br>FR-15 | PUT<br>`/tags/{tagId}` | `name` | 200<br>`success` | 400・401・404・422・500 |
-| **API-020**<br>タグ削除<br>FR-15 | DELETE<br>`/tags/{tagId}` | — | 204<br>— | 401・404・500 |
+| API ID | 操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
+| --- | --- | --- | --- | --- | --- |
+| **API-017** | タグ一覧取得<br>FR-15 | GET<br>`/tags` | — | 200<br>一覧：`tagId`, `name` | 401・500 |
+| **API-018** | タグ作成<br>FR-15 | POST<br>`/tags` | `name` | 201<br>`tagId`, `name` | 400・401・422・500 |
+| **API-019** | タグ更新<br>FR-15 | PUT<br>`/tags/{tagId}` | `name` | 200<br>`success` | 400・401・404・422・500 |
+| **API-020** | タグ削除<br>FR-15 | DELETE<br>`/tags/{tagId}` | — | 204<br>— | 401・404・500 |
 
 タグの作成・変更では `name`（String、必須）にタグ名を指定する。前後の空白を除いて1〜100文字とし、同じ利用者のタグ名と重複させない。メモへの付与はAPI-008・009、絞り込みはAPI-006で行う。タグを削除してもメモは残す。
 
 ### 3.5 メイン日記・サブ日記
 
-SC-14〜20・31・33 ／ FR-07・16〜18・20〜22 ／ UC-18〜25
+| 関連画面ID | 関連機能要件ID | 関連ユースケースID |
+| --- | --- | --- |
+| SC-14〜20・31・33 | FR-07・16〜18・20〜22 | UC-18〜25 |
 
-| API・操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
-| --- | --- | --- | --- | --- |
-| **API-021**<br>メイン日記一覧取得<br>FR-20 | GET<br>`/diaries` | — | 200<br>一覧：`diaryId`, `title`, `contentPreview`, `createdAt`, `updatedAt` | 401・500 |
-| **API-022**<br>メイン日記詳細取得<br>FR-17・20 | GET<br>`/diaries/{diaryId}` | — | 200<br>`diaryId`, `title`, `content`, `images`, `createdAt`, `updatedAt`, `version` | 401・404・500 |
-| **API-023**<br>メイン日記作成<br>FR-07・17・22 | POST<br>`/diaries` | `title`, `content` | 201<br>`diaryId`, `success`, `createdAt`, `updatedAt`, `version` | 400・401・422・500 |
-| **API-024**<br>メイン日記更新<br>FR-07・17・22 | PUT<br>`/diaries/{diaryId}` | `title`, `content`, `imageIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
-| **API-025**<br>メイン日記削除<br>FR-18・22 | DELETE<br>`/diaries/{diaryId}` | — | 200<br>`success` | 401・404・500 |
-| **API-026**<br>サブ日記一覧取得<br>FR-21 | GET<br>`/sub-diaries` | — | 200<br>一覧：`subDiaryId`, `name`, `createdAt` | 401・500 |
-| **API-027**<br>サブ日記作成<br>FR-21 | POST<br>`/sub-diaries` | `name` | 201<br>`subDiaryId`, `name` | 400・401・422・500 |
-| **API-028**<br>サブ日記内の日記一覧取得<br>FR-20・21 | GET<br>`/sub-diaries/{subDiaryId}/entries` | — | 200<br>一覧：`diaryId`, `title`, `contentPreview`, `createdAt`, `updatedAt` | 401・404・500 |
-| **API-029**<br>サブ日記内の日記作成<br>FR-07・17・21・22 | POST<br>`/sub-diaries/{subDiaryId}/entries` | `title`, `content` | 201<br>`diaryId`, `success`, `createdAt`, `updatedAt`, `version` | 400・401・404・422・500 |
-| **API-030**<br>サブ日記内の日記更新<br>FR-07・17・21・22 | PUT<br>`/sub-diaries/{subDiaryId}/entries/{diaryId}` | `title`, `content`, `imageIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
-| **API-031**<br>サブ日記削除<br>FR-18・21 | DELETE<br>`/sub-diaries/{subDiaryId}` | — | 200<br>`success` | 401・404・500 |
-| **API-032**<br>サブ日記内の日記削除<br>FR-18・21・22 | DELETE<br>`/sub-diaries/{subDiaryId}/entries/{diaryId}` | — | 200<br>`success` | 401・404・500 |
+| API ID | 操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
+| --- | --- | --- | --- | --- | --- |
+| **API-021** | メイン日記一覧取得<br>FR-20 | GET<br>`/diaries` | — | 200<br>一覧：`diaryId`, `title`, `contentPreview`, `createdAt`, `updatedAt` | 401・500 |
+| **API-022** | メイン日記詳細取得<br>FR-17・20 | GET<br>`/diaries/{diaryId}` | — | 200<br>`diaryId`, `title`, `content`, `images`, `createdAt`, `updatedAt`, `version` | 401・404・500 |
+| **API-023** | メイン日記作成<br>FR-07・17・22 | POST<br>`/diaries` | `title`, `content` | 201<br>`diaryId`, `success`, `createdAt`, `updatedAt`, `version` | 400・401・422・500 |
+| **API-024** | メイン日記更新<br>FR-07・17・22 | PUT<br>`/diaries/{diaryId}` | `title`, `content`, `imageIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
+| **API-025** | メイン日記削除<br>FR-18・22 | DELETE<br>`/diaries/{diaryId}` | — | 200<br>`success` | 401・404・500 |
+| **API-026** | サブ日記一覧取得<br>FR-21 | GET<br>`/sub-diaries` | — | 200<br>一覧：`subDiaryId`, `name`, `createdAt` | 401・500 |
+| **API-027** | サブ日記作成<br>FR-21 | POST<br>`/sub-diaries` | `name` | 201<br>`subDiaryId`, `name` | 400・401・422・500 |
+| **API-028** | サブ日記内の日記一覧取得<br>FR-20・21 | GET<br>`/sub-diaries/{subDiaryId}/entries` | — | 200<br>一覧：`diaryId`, `title`, `contentPreview`, `createdAt`, `updatedAt` | 401・404・500 |
+| **API-029** | サブ日記内の日記作成<br>FR-07・17・21・22 | POST<br>`/sub-diaries/{subDiaryId}/entries` | `title`, `content` | 201<br>`diaryId`, `success`, `createdAt`, `updatedAt`, `version` | 400・401・404・422・500 |
+| **API-030** | サブ日記内の日記更新<br>FR-07・17・21・22 | PUT<br>`/sub-diaries/{subDiaryId}/entries/{diaryId}` | `title`, `content`, `imageIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
+| **API-031** | サブ日記削除<br>FR-18・21 | DELETE<br>`/sub-diaries/{subDiaryId}` | — | 200<br>`success` | 401・404・500 |
+| **API-032** | サブ日記内の日記削除<br>FR-18・21・22 | DELETE<br>`/sub-diaries/{subDiaryId}/entries/{diaryId}` | — | 200<br>`success` | 401・404・500 |
 
 | 入力項目 | 型 | 必須 | 内容 |
 | --- | --- | --- | --- |
@@ -286,14 +296,16 @@ SC-14〜20・31・33 ／ FR-07・16〜18・20〜22 ／ UC-18〜25
 
 ### 3.6 日記のゴミ箱
 
-SC-13・21 ／ FR-19 ／ UC-26・27・35・36
+| 関連画面ID | 関連機能要件ID | 関連ユースケースID |
+| --- | --- | --- |
+| SC-13・21 | FR-19 | UC-26・27・35・36 |
 
-| API・操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
-| --- | --- | --- | --- | --- |
-| **API-033**<br>日記のゴミ箱一覧取得<br>FR-19 | GET<br>`/diary-trash` | — | 200<br>一覧：`targetType`, `targetId`, `title`, `deletedAt`, `purgeAt` | 401・500 |
-| **API-034**<br>日記復元<br>FR-19 | POST<br>`/diary-trash/{diaryId}/restore` | クエリ：`targetType` | 200<br>`success` | 401・404・409・500 |
-| **API-035**<br>日記完全削除<br>FR-19 | DELETE<br>`/diary-trash/{diaryId}` | クエリ：`targetType` | 204<br>— | 401・404・500 |
-| **API-036**<br>日記一括完全削除<br>FR-19 | DELETE<br>`/diary-trash` | `targets` | 200<br>`success`, `deletedCount` | 400・401・404・500 |
+| API ID | 操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
+| --- | --- | --- | --- | --- | --- |
+| **API-033** | 日記のゴミ箱一覧取得<br>FR-19 | GET<br>`/diary-trash` | — | 200<br>一覧：`targetType`, `targetId`, `title`, `deletedAt`, `purgeAt` | 401・500 |
+| **API-034** | 日記復元<br>FR-19 | POST<br>`/diary-trash/{diaryId}/restore` | クエリ：`targetType` | 200<br>`success` | 401・404・409・500 |
+| **API-035** | 日記完全削除<br>FR-19 | DELETE<br>`/diary-trash/{diaryId}` | クエリ：`targetType` | 204<br>— | 401・404・500 |
+| **API-036** | 日記一括完全削除<br>FR-19 | DELETE<br>`/diary-trash` | `targets` | 200<br>`success`, `deletedCount` | 400・401・404・500 |
 
 | 入力項目 | 型 | 必須 | 内容 |
 | --- | --- | --- | --- |
@@ -318,14 +330,16 @@ SC-13・21 ／ FR-19 ／ UC-26・27・35・36
 
 ### 3.7 記録日数・報酬・過去の想起
 
-SC-14・16・22・23 ／ FR-22〜24 ／ UC-18・20・28・29
+| 関連画面ID | 関連機能要件ID | 関連ユースケースID |
+| --- | --- | --- |
+| SC-14・16・22・23 | FR-22〜24 | UC-18・20・28・29 |
 
-| API・操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
-| --- | --- | --- | --- | --- |
-| **API-037**<br>月間記録状況取得<br>FR-22 | GET<br>`/diary-progress` | クエリ：`year`, `month` | 200<br>`recordDays`, `dates`, `moonStage`, `starCount` | 400・401・500 |
-| **API-038**<br>管理者くんの日記解放状況取得<br>FR-23 | GET<br>`/manager-diaries` | クエリ：`year`, `month` | 200<br>`year`, `month`, `pages`, `archiveUnlocked` | 400・401・500 |
-| **API-039**<br>管理者くんの日記取得<br>FR-23 | GET<br>`/manager-diaries/{diaryId}` | — | 200<br>`diaryId`, `year`, `month`, `pageNumber`, `content` | 401・403・404・500 |
-| **API-040**<br>過去の日記情報取得<br>FR-24 | GET<br>`/diaries/memories` | クエリ：`date` | 200<br>`date`, `hasRecords`, `items` | 400・401・500 |
+| API ID | 操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
+| --- | --- | --- | --- | --- | --- |
+| **API-037** | 月間記録状況取得<br>FR-22 | GET<br>`/diary-progress` | クエリ：`year`, `month` | 200<br>`recordDays`, `dates`, `moonStage`, `starCount` | 400・401・500 |
+| **API-038** | 管理者くんの日記解放状況取得<br>FR-23 | GET<br>`/manager-diaries` | クエリ：`year`, `month` | 200<br>`year`, `month`, `pages`, `archiveUnlocked` | 400・401・500 |
+| **API-039** | 管理者くんの日記取得<br>FR-23 | GET<br>`/manager-diaries/{diaryId}` | — | 200<br>`diaryId`, `year`, `month`, `pageNumber`, `content` | 401・403・404・500 |
+| **API-040** | 過去の日記情報取得<br>FR-24 | GET<br>`/diaries/memories` | クエリ：`date` | 200<br>`date`, `hasRecords`, `items` | 400・401・500 |
 
 | 項目 | 型 | 説明 |
 | --- | --- | --- |
@@ -359,13 +373,15 @@ SC-14・16・22・23 ／ FR-22〜24 ／ UC-18・20・28・29
 
 ### 3.8 古紙
 
-SC-24・25・31 ／ FR-25〜28 ／ UC-31〜34
+| 関連画面ID | 関連機能要件ID | 関連ユースケースID |
+| --- | --- | --- |
+| SC-24・25・31 | FR-25〜28 | UC-31〜34 |
 
-| API・操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
-| --- | --- | --- | --- | --- |
-| **API-041**<br>古紙投稿<br>FR-25・26 | POST<br>`/wastepapers` | `content` | 201<br>`success`, `wastepaperId`, `postedAt`, `expiresAt` | 400・401・422・500 |
-| **API-042**<br>古紙一覧取得<br>FR-25・28 | GET<br>`/wastepapers` | — | 200<br>一覧：`wastepaperId`, `content`, `postedAt` | 401・500 |
-| **API-043**<br>古紙一括削除<br>FR-27 | DELETE<br>`/wastepapers` | — | 204<br>— | 401・500 |
+| API ID | 操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
+| --- | --- | --- | --- | --- | --- |
+| **API-041** | 古紙投稿<br>FR-25・26 | POST<br>`/wastepapers` | `content` | 201<br>`success`, `wastepaperId`, `postedAt`, `expiresAt` | 400・401・422・500 |
+| **API-042** | 古紙一覧取得<br>FR-25・28 | GET<br>`/wastepapers` | — | 200<br>一覧：`wastepaperId`, `content`, `postedAt` | 401・500 |
+| **API-043** | 古紙一括削除<br>FR-27 | DELETE<br>`/wastepapers` | — | 204<br>— | 401・500 |
 
 投稿時は `content`（String、必須）に10,000文字以内の本文だけを入れる。「手放す」を押すまでは送信せず、途中で離れた場合は破棄する。投稿完了から24時間後にゴミ箱を経由せず削除する。一覧は投稿日時の新しい順とし、残り時間は表示しない。
 
@@ -373,13 +389,15 @@ SC-24・25・31 ／ FR-25〜28 ／ UC-31〜34
 
 ### 3.9 画像
 
-SC-08・09・16・28・30 ／ FR-07 ／ UC-30
+| 関連画面ID | 関連機能要件ID | 関連ユースケースID |
+| --- | --- | --- |
+| SC-08・09・16・28・30 | FR-07 | UC-30 |
 
-| API・操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
-| --- | --- | --- | --- | --- |
-| **API-044**<br>画像アップロード<br>FR-07 | POST<br>`/images` | ファイル：`file`, `targetType`, `targetId` | 201<br>`success`, `imageId`, `imageUrl` | 400・401・413・415・422・500 |
-| **API-045**<br>画像取得<br>FR-07 | GET<br>`/images/{imageId}` | — | 200<br>画像データ | 401・404・500 |
-| **API-046**<br>画像削除<br>FR-07 | DELETE<br>`/images/{imageId}` | — | 204<br>— | 401・404・409・500 |
+| API ID | 操作 | メソッド・URL | 入力（パス以外） | 成功・出力 | 失敗 |
+| --- | --- | --- | --- | --- | --- |
+| **API-044** | 画像アップロード<br>FR-07 | POST<br>`/images` | ファイル：`file`, `targetType`, `targetId` | 201<br>`success`, `imageId`, `imageUrl` | 400・401・413・415・422・500 |
+| **API-045** | 画像取得<br>FR-07 | GET<br>`/images/{imageId}` | — | 200<br>画像データ | 401・404・500 |
+| **API-046** | 画像削除<br>FR-07 | DELETE<br>`/images/{imageId}` | — | 204<br>— | 401・404・409・500 |
 
 API-044では1回につき1枚を送信する。
 
