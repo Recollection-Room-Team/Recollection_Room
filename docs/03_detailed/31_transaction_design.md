@@ -14,7 +14,7 @@
 | 8 | FR-12 | 自動削除前の確認 | 対象メモID集合の一致確認・再検証のうえ、「残す」「消す」の回答確定および `deletion_reason`・`confirmation_status`・`purge_requested_at`・`version` に応じた状態遷移を行う。 |
 | 9 | FR-13 | 確認モード切り替え | ユーザー設定行の先行ロック・更新と、`CONFIRM→AUTO` 変更時の期限切れ自動削除メモのゴミ箱移動（`AUTO_DELETE`）を行う。 |
 | 10 | FR-15 | タグ分類 | メモへのタグ紐付けの追加・変更（メモ保存TX内または版番号整合を伴う更新）、およびタグ自体の削除を行う。 |
-| 11 | FR-17 | 日記作成・編集（自動保存） | 日記記事の保存（JPA `@Version` による楽観ロック・削除済みガード・複合FK整合）を行い、新規作成時のみJST基準の記録日・報酬・アーカイブ解放判定を実行する。 |
+| 11 | FR-17 | 日記作成・編集（自動保存） | 日記記事の保存（JPA `@Version` による楽観ロック・削除済みガード・複合FK整合）を行い、新規作成時のみJST基準の記録日・報酬・アーカイブ解放判定を実行する。また、日記側ホーム表示時に未通知報酬の通知および通知済み状態の更新を行う。 |
 | 12 | FR-18 | 日記の手動削除 | サブ日記（`book_type = 'SUB'`）およびメイン・サブ日記記事単体の論理削除（`deleted_with_book` 制御）を行う。 |
 | 13 | FR-19 | 日記のゴミ箱・復元／完全削除 | サブ日記およびメイン・サブ日記記事単体の復元・完全削除（`purge_requested_at` と `deleted_with_book` に基づく整合性確保）を行う。 |
 | 14 | FR-25 | 古紙の自動削除 | 投稿から24時間経過した古紙を `discarded_papers` から直接物理削除する。 |
@@ -166,10 +166,24 @@
 
 ### 2-11. FR-17：日記作成・編集（自動保存）
 
+【日記保存時】
+
 1. 対象ユーザーの `users` レコードを `SELECT ... FOR UPDATE` でロックし、ユーザー単位の排他制御を行う。
 2. `diary_books` の所有権（`user_id`、`diary_book_id`）および未削除状態を確認する。
 3. 新規作成時は `diary_entries` へINSERTする（`version` はDBデフォルト `0`）。更新時は `deleted_at IS NULL` を確認し、受信した `version` と取得したEntityの `version`（`Long` 型 `@Version`）を照合してUPDATEする（ゴミ箱内記事・他ユーザー記事は更新不可）。照合後の競合も保存時に検知し、ロールバックして `409 Conflict` を返し、成功時は最新 `version` を返却する。
-4. **新規作成時のみ**、JST基準の当日日付（`(now() AT TIME ZONE 'Asia/Tokyo')::date`）で `diary_record_days` へ `ON CONFLICT DO NOTHING` で登録し、同一トランザクション内でJST基準の当月範囲の件数を集計して、`diary_reward_contents` に基づく報酬解放（`diary_reward_unlocks`）および15日以上のアーカイブ解放（`diary_archive_unlocks`）を判定・登録する。**既存記事の編集時は記事の更新のみとし、記録日数の加算・報酬解放・アーカイブ解放の判定は行わない。**
+4. **新規作成時のみ**、JST基準の当日日付（`(now() AT TIME ZONE 'Asia/Tokyo')::date`）で `diary_record_days` へ `ON CONFLICT DO NOTHING` で登録し、同一トランザクション内でJST基準の当月範囲の件数を集計して、`diary_reward_contents` に基づく報酬解放（`diary_reward_unlocks`）および15日以上のアーカイブ解放（`diary_archive_unlocks`）を判定・登録する。
+
+   報酬を解放する場合は、`diary_reward_unlocks` に `notified_at = NULL`（未通知状態）で登録する。日記保存時点では通知済みとして扱わず、通知済み状態への更新は行わない。
+
+   **既存記事の編集時は記事の更新のみとし、記録日数の加算・報酬解放・アーカイブ解放の判定は行わない。**
+
+【日記側ホーム（SC-14）表示時の報酬通知】
+
+1. SC-14の表示時に、ログインユーザー本人の `diary_reward_unlocks` から `notified_at IS NULL` の報酬を取得する。
+2. 取得した未通知報酬を利用者に通知表示する。
+3. **利用者への通知表示が完了した後**、日記保存とは別のDBトランザクションを開始し、通知対象の `diary_reward_unlocks` を通知済み状態に更新する（`notified_at = NOW()`）。
+4. 更新時は `notified_at IS NULL` のレコードのみを対象とし、既に通知済みのレコードについては通知日時を上書きしない。
+5. 通知済み状態への更新に失敗した場合は当該更新トランザクションのみをロールバックする。既に保存された日記記事および報酬の解放状態には影響を与えない。
 
 ※ユーザー単位の排他制御により、同一ユーザーの複数端末から同時に日記が作成された場合でも、記録日数の集計と報酬・アーカイブの解放判定が順番に実行されることを保証する。
 
@@ -232,7 +246,7 @@
 | FR-12 | 対象メモID集合の一致確認後、行ロック取得直前 | `memos`（UPDATE: 永続化/論理削除、`deletion_reason`、`confirmation_status`、版番号整合） | 全件回答が揃い全対象メモ反映後にCOMMITし、確認画面を閉じる。 | 一部でもDBエラー・競合・例外が発生した場合（全件未完了扱い）。 | 400 Bad Request（対象集合不一致） / 409 Conflict / 500 Internal Server Error |
 | FR-13 | `user_settings` 行ロック取得直前 | `user_settings`（SELECT FOR UPDATE / UPDATE）、`memos`（UPDATE ※CONFIRM→AUTO時のみ、`deletion_reason = 'AUTO_DELETE'`） | COMMITし、設定変更完了を返却。 | DBエラー、例外発生時。 | 400 Bad Request / 500 Internal Server Error |
 | FR-15 | `memo_tags` / `tags` 更新開始直前（メモ保存内はFR-08と同一TX） | 紐付け：`memo_tags`（DELETE/INSERT）・`memos`（`version` 更新）<br>削除：`memo_tags`、`tags`（DELETE） | COMMIT。 | 複合FK違反、楽観ロック競合、DBエラー、例外発生時。 | 400 Bad Request / 404 Not Found / 409 Conflict |
-| FR-17 | 対象ユーザーの `users` 行ロック取得直前 | `users`（SELECT FOR UPDATE）、`diary_entries`（INSERT/UPDATE・`version`）、新規時のみ `diary_record_days`・`diary_reward_unlocks`・`diary_archive_unlocks`（INSERT） | COMMITし、最新 `version`（および新規作成時は解放された報酬・アーカイブ情報）を返却。 | DBエラー、楽観ロック競合、制約違反、例外発生時。 | 409 Conflict（競合） / 403 Forbidden（対象外日記帳） |
+| FR-17 | 日記保存：対象ユーザーの `users` 行ロック取得直前<br>報酬通知：SC-14表示後、通知済み状態の更新直前 | 日記保存：`users`（SELECT FOR UPDATE）、`diary_entries`（INSERT/UPDATE・`version`）、新規時のみ `diary_record_days`・`diary_reward_unlocks`（INSERT：`notified_at = NULL`）・`diary_archive_unlocks`（INSERT）<br>報酬通知：`diary_reward_unlocks`（UPDATE：`notified_at IS NULL` のレコードのみ `notified_at = NOW()`） | 日記保存：COMMITし、最新 `version`（および新規作成時は解放された報酬・アーカイブ情報）を返却。<br>報酬通知：通知済み状態の更新をCOMMITする。 | 日記保存：DBエラー、楽観ロック競合、制約違反、例外発生時。<br>報酬通知：DBエラー、例外発生時（通知済み状態の更新のみロールバック）。 | 日記保存：409 Conflict（競合） / 403 Forbidden（対象外日記帳）<br>報酬通知：500 Internal Server Error（通知済み状態の更新失敗） |
 | FR-18 | サブ日記または記事単体の論理削除開始直前 | `diary_books`（UPDATE）、`diary_entries`（UPDATE: `deleted_with_book` 制御） | COMMIT。 | DBエラー、例外発生時。 | 400 Bad Request（MAIN削除不可） / 404 Not Found |
 | FR-19 | 対象行ロック取得直前 | 復元：`diary_books`、`diary_entries`（UPDATE）<br>完全削除開始：`diary_books` / `diary_entries`（UPDATE: `purge_requested_at`）、`attachments`（UPDATE: `PENDING`）または画像なし時 DELETE | COMMIT。画像削除要求時は非同期ワーカーで削除実行。 | DBエラー、外部キー制約違反、例外発生時。 | 404 Not Found / 409 Conflict（完全削除中・復元不可） |
 | FR-25 | 古紙期限切れバッチのDELETE実行直前 | `discarded_papers`（DELETE: 24時間経過分） | COMMIT。 | DBエラー、例外発生時。 | 500 Internal Server Error |
@@ -253,7 +267,9 @@
 - **FR-12**：`対象ID集合一致確認` → `[BEGIN]` → `対象memos FOR UPDATE(PK昇順)` → `状態・deletion_reason・保持期限・purge再確認` → `残す/消す分岐UPDATE(confirmation_status・版番号整合含む)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-13**：`[BEGIN]` → `user_settings FOR UPDATE & UPDATE` → (CONFIRM→AUTO時) `期限切れ自動削除memosを一括UPDATE(deletion_reason='AUTO_DELETE')` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-15**：`[BEGIN]` → `memo_tags DELETE` → `memo_tags INSERT`・`memos version更新`（または別TXで `tags DELETE`） → `[COMMIT]`（※例外時：`[ROLLBACK]`）
-- **FR-17**：`[BEGIN]` → `users FOR UPDATE(ユーザー単位の排他制御)` → `diary_books所有権・削除状態確認` → `diary_entries INSERT/UPDATE(deleted_at IS NULL, @Version照合)` → (新規時のみ) `diary_record_days INSERT` → `JST当月件数SELECT` → `diary_reward_unlocks INSERT` → `diary_archive_unlocks INSERT` → `[COMMIT]`（※競合・例外時：`[ROLLBACK]` / 409 Conflict）
+- **FR-17（日記保存）**：`[BEGIN]` → `users FOR UPDATE（ユーザー単位の排他制御）` → `diary_books所有権・削除状態確認` → `diary_entries INSERT/UPDATE（deleted_at IS NULL, @Version照合）` → （新規時のみ）`diary_record_days INSERT` → `JST当月件数SELECT` → `diary_reward_unlocks INSERT（notified_at = NULL）` → `diary_archive_unlocks INSERT` → `[COMMIT]`（※競合・例外時：`[ROLLBACK]` / 409 Conflict）
+
+- **FR-17（報酬通知）**：`SC-14表示` → `本人の未通知報酬SELECT（notified_at IS NULL）` → `利用者へ通知表示` → `[BEGIN]` → `対象diary_reward_unlocks UPDATE（notified_at IS NULL の場合のみ notified_at = NOW()）` → `[COMMIT]`（※更新失敗時：通知済み状態の更新TXのみ `[ROLLBACK]`。日記保存・報酬解放状態には影響しない）
 - **FR-18**：`[BEGIN]` → (フォルダ：`diary_books(SUB) UPDATE` → 未削除記事 `deleted_with_book=TRUE` / 単体：記事 `deleted_with_book=FALSE`) → `[COMMIT]`（※例外時：`[ROLLBACK]`）
 - **FR-19**：`[BEGIN]` → `diary_books FOR UPDATE` → `diary_entries FOR UPDATE(PK昇順)` → `attachments FOR UPDATE(PK昇順)` → `所有者・削除状態・保存期限・purge_requested_at再確認` → (復元：対象記事に完全削除処理中のものがない場合のみ `diary_books`・`deleted_with_book=TRUE` の `diary_entries` を復元 / 完全削除：削除状態・完全削除未開始を確認後、`purge_requested_at` 設定 → 画像あり `attachments UPDATE(PENDING)`・なし物理削除) → `[COMMIT]`（※復元対象に完全削除処理中の記事が存在する場合：`[ROLLBACK]` / 409 Conflict）
 - **FR-25**：`[BEGIN]` → `discarded_papers DELETE (created_at <= NOW() - 24h)` → `[COMMIT]`（※例外時：`[ROLLBACK]`）
