@@ -993,7 +993,7 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 日記のゴミ箱一覧取得 | GET | `/api/v1/diary-trash` | なし | なし | 対象ID<BR>対象種別 | 削除対象ID<BR>日記情報<BR>削除日時<BR>完全削除予定日時 | 200 |
+| 日記のゴミ箱一覧取得 | GET | `/api/v1/diary-trash` | なし | 対象ID<BR>対象種別 | なし | 削除対象ID<BR>削除対象種別<BR>日記情報<BR>削除日時<BR>完全削除予定日時 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
