@@ -1168,13 +1168,13 @@
 
 | 項目名 | HTTPメソッド | URL | Path<BR>Parameter | Query<BR>Parameter | Request<BR>Body | Response<BR>Body | 成功時<BR>ステータス |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 管理者くんの日記取得 | GET | `/api/v1/manager-diaries/{rewardContentId}` | rewardContentId | なし | なし | 日記ID<BR>対象年月<BR>ページ番号<BR>本文 | 200 |
+| 管理者くんの日記取得 | GET | `/api/v1/manager-diaries/{rewardContentId}` | rewardContentId | なし | なし | 報酬ページID<BR>対象年月<BR>ページ番号<BR>本文 | 200 |
 
 | 失敗時<BR>ステータス | エラー内容 |
 | --- | --- |
 | 401 | 認証されていない |
 | 403 | 対象ページが解放されていない |
-| 404 | 対象の日記が存在しない |
+| 404 | 対象の報酬ページが存在しない |
 | 500 | サーバー内部エラー |
 
 ### **利用者ID**
