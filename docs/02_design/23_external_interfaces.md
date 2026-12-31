@@ -78,7 +78,6 @@ API-001・002の登録・ログインもFetch APIでJSONを送り、成功後に
 | `autoDelete` | 本文 | Boolean | 必須 | 自動削除を有効にする場合は `true`。 |
 | `durationHours` | 本文 | Integer | 条件付き | 自動削除が有効なら24または72。無効なら省略する。 |
 | `tagIds` | 本文 | List&lt;Long&gt; | 任意 | 付与するタグIDの一覧。空配列で全解除、省略で変更なし。 |
-| `imageIds` | 本文 | List&lt;Long&gt; | 任意 | このメモに添付済みの画像ID。画像自体の追加・削除はAPI-044・046で行う。 |
 | `version` | 本文 | Long | 必須 | 編集開始時または直前の保存成功時に受け取った版番号。 |
 
 **リクエスト本文の例**　`"tagIds": [3, 5]` は、IDが3と5のタグをこのメモに付ける指定。タグ名は送らない。
@@ -186,7 +185,7 @@ API-001・002の登録・ログインもFetch APIでJSONを送り、成功後に
 | **API-006** | メモ一覧取得<br>FR-14 | GET<br>`/memos` | クエリ：`tagIds` | 200<br>一覧：`memoId`, `title`, `contentPreview`, `createdAt`, `updatedAt`, `autoDelete` | 401・500 |
 | **API-007** | メモ詳細取得<br>FR-08・14 | GET<br>`/memos/{memoId}` | — | 200<br>`memoId`, `title`, `content`, `images`, `tags`, `autoDelete`, `durationHours`, `createdAt`, `updatedAt`, `version` | 401・404・500 |
 | **API-008** | メモ作成<br>FR-07・08・11・15 | POST<br>`/memos` | `title`, `content`, `autoDelete`, `durationHours`, `tagIds` | 201<br>`memoId`, `success`, `createdAt`, `updatedAt`, `version` | 400・401・404・422・500 |
-| **API-009** | メモ更新<br>FR-07・08・11・15 | PUT<br>`/memos/{memoId}` | `title`, `content`, `autoDelete`, `durationHours`, `tagIds`, `imageIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
+| **API-009** | メモ更新<br>FR-07・08・11・15 | PUT<br>`/memos/{memoId}` | `title`, `content`, `autoDelete`, `durationHours`, `tagIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
 | **API-010** | メモ削除<br>FR-09 | DELETE<br>`/memos/{memoId}` | — | 200<br>`success`, `deletedAt` | 401・404・500 |
 
 | 入力項目 | 型 | 必須 | 内容 |
@@ -196,7 +195,6 @@ API-001・002の登録・ログインもFetch APIでJSONを送り、成功後に
 | `autoDelete` | Boolean | 必須 | 有効は `true`、無効は `false`。 |
 | `durationHours` | Integer | 条件付き | 有効時に24または72を送る。既定は24。 |
 | `tagIds`（保存） | List&lt;Long&gt; | 任意 | 付与するタグのID。更新時は空配列で全解除し、省略時は変更しない。 |
-| `imageIds`（更新時のみ） | List&lt;Long&gt; | 任意 | 添付済みの画像ID。空配列を送っても、項目を省略しても画像は削除しない。 |
 | `version` | Long | 更新時のみ必須 | 編集開始時または直前の保存成功時に受け取った版番号。第2章の例を参照。 |
 
 一覧・詳細は期限切れと削除済みを除く。詳細の `images` は `imageId` と `imageUrl`（3.9の画像取得URL）の組、`tags` は `tagId` と `name` の組の配列。自動削除が無効な場合、応答の `durationHours` は `null` とする。メモ一覧は更新日時の新しい順に表示する。タイトルが空の場合は本文の冒頭を代わりに表示する。
@@ -273,13 +271,13 @@ API-001・002の登録・ログインもFetch APIでJSONを送り、成功後に
 | **API-021** | メイン日記一覧取得<br>FR-20 | GET<br>`/diaries` | — | 200<br>一覧：`diaryId`, `title`, `contentPreview`, `createdAt`, `updatedAt` | 401・500 |
 | **API-022** | メイン日記詳細取得<br>FR-17・20 | GET<br>`/diaries/{diaryId}` | — | 200<br>`diaryId`, `title`, `content`, `images`, `createdAt`, `updatedAt`, `version` | 401・404・500 |
 | **API-023** | メイン日記作成<br>FR-07・17・22 | POST<br>`/diaries` | `title`, `content` | 201<br>`diaryId`, `success`, `createdAt`, `updatedAt`, `version` | 400・401・422・500 |
-| **API-024** | メイン日記更新<br>FR-07・17・22 | PUT<br>`/diaries/{diaryId}` | `title`, `content`, `imageIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
+| **API-024** | メイン日記更新<br>FR-07・17・22 | PUT<br>`/diaries/{diaryId}` | `title`, `content`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
 | **API-025** | メイン日記削除<br>FR-18・22 | DELETE<br>`/diaries/{diaryId}` | — | 200<br>`success` | 401・404・500 |
 | **API-026** | サブ日記一覧取得<br>FR-21 | GET<br>`/sub-diaries` | — | 200<br>一覧：`subDiaryId`, `name`, `createdAt` | 401・500 |
 | **API-027** | サブ日記作成<br>FR-21 | POST<br>`/sub-diaries` | `name` | 201<br>`subDiaryId`, `name` | 400・401・422・500 |
 | **API-028** | サブ日記内の日記一覧取得<br>FR-20・21 | GET<br>`/sub-diaries/{subDiaryId}/entries` | — | 200<br>一覧：`diaryId`, `title`, `contentPreview`, `createdAt`, `updatedAt` | 401・404・500 |
 | **API-029** | サブ日記内の日記作成<br>FR-07・17・21・22 | POST<br>`/sub-diaries/{subDiaryId}/entries` | `title`, `content` | 201<br>`diaryId`, `success`, `createdAt`, `updatedAt`, `version` | 400・401・404・422・500 |
-| **API-030** | サブ日記内の日記更新<br>FR-07・17・21・22 | PUT<br>`/sub-diaries/{subDiaryId}/entries/{diaryId}` | `title`, `content`, `imageIds`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
+| **API-030** | サブ日記内の日記更新<br>FR-07・17・21・22 | PUT<br>`/sub-diaries/{subDiaryId}/entries/{diaryId}` | `title`, `content`, `version` | 200<br>`success`, `updatedAt`, `version` | 400・401・404・409・422・500 |
 | **API-031** | サブ日記削除<br>FR-18・21 | DELETE<br>`/sub-diaries/{subDiaryId}` | — | 200<br>`success` | 401・404・500 |
 | **API-032** | サブ日記内の日記削除<br>FR-18・21・22 | DELETE<br>`/sub-diaries/{subDiaryId}/entries/{diaryId}` | — | 200<br>`success` | 401・404・500 |
 
@@ -289,10 +287,9 @@ API-001・002の登録・ログインもFetch APIでJSONを送り、成功後に
 | `subDiaryId` | Long | パスにある場合は必須 | サブ日記のフォルダID。フォルダ内の記事を変更する際は、指定した記事がそのフォルダ内にあることを確認する。 |
 | `name` | String | フォルダ作成時に必須 | 前後の空白を除いて1〜100文字。同じ利用者が使用中のサブ日記名と重複させない。 |
 | `title`、`content` | String | 条件付き | タイトルは255文字以内、本文は10,000文字以内。少なくとも一方を入力し、未入力の項目は空文字とする。 |
-| `imageIds`（記事更新時のみ） | List&lt;Long&gt; | 任意 | 添付済みの画像ID。空配列を送っても、項目を省略しても画像は削除しない。応答の `images` はメモと同じ形式。 |
 | `version` | Long | 記事更新時に必須 | メモと同じく、編集開始時または直前の保存成功時に受け取った版番号。 |
 
-ログイン後はメモ側と日記側を追加認証なしで往復できる。メイン・サブともに記事一覧は更新日時の新しい順に並べ、タイトルが空の場合は作成日を表示する。メイン日記では記事だけを削除できる。サブ日記では記事単位の削除と、フォルダごとの削除を区別する。
+詳細の `images` はメモと同じ形式。ログイン後はメモ側と日記側を追加認証なしで往復できる。メイン・サブともに記事一覧は更新日時の新しい順に並べ、タイトルが空の場合は作成日を表示する。メイン日記では記事だけを削除できる。サブ日記では記事単位の削除と、フォルダごとの削除を区別する。
 
 ### 3.6 日記のゴミ箱
 
@@ -407,7 +404,7 @@ API-044では1回につき1枚を送信する。
 | `targetType` | String | 必須 | メモは `MEMO`、日記記事は `DIARY`。ゴミ箱とは値が異なる。 |
 | `targetId` | Long | 必須 | メモIDまたは記事ID。サブ日記でもフォルダIDは使わない。 |
 
-例として、メモ15に添付する場合は画像ファイルと `targetType=MEMO`、`targetId=15` を送る。保存成功時は画像を取得するURL（String）を返す。
+例として、メモ15に添付する場合は画像ファイルと `targetType=MEMO`、`targetId=15` を送る。API-044で画像を保存し、`attachments` に画像と添付先の対応を登録する。成功時は画像IDと画像取得URL（String）を返す。画像の追加はAPI-044、削除はAPI-046で行い、メモ・日記記事の更新では添付先を変更しない。
 
 ```json
 {
