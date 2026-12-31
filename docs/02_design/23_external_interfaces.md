@@ -170,7 +170,7 @@ API-001・002の登録・ログインもFetch APIでJSONを送り、成功後に
 | `email` | String | 必須 | 前後の空白を除去し、小文字に統一する。メールアドレス形式で254文字以内。同じアドレスを重複登録できない。 |
 | `password` | String | 必須 | 登録時は8〜64文字。ログイン時は登録済みの認証情報と照合する。応答には含めない。 |
 | `passwordConfirmation` | String | 登録時のみ必須 | 8〜64文字。`password` と完全に一致すること。確認用の値は保存せず、応答にも含めない。 |
-| `confirmationMode` | String | 必須 | `AUTO`（おまかせ、既定）または `CONFIRM`（確認する）。利用者ごとに保存する。 |
+| `confirmationMode` | String | 必須 | `AUTO`（おまかせ、既定）または `CONFIRM`（確認する）。利用者ごとに `user_settings.auto_delete_confirmation_mode`（VARCHAR）に同じ値を保存する。 |
 
 登録成功時は自動ログインし、メモ側ホームで初回案内を1回表示する。通常のログイン後もメモ側ホームへ進む。ログアウト後はログイン画面に戻る。管理者くんの台詞とヘルプは画面表示時に渡す。
 
@@ -192,8 +192,8 @@ API-001・002の登録・ログインもFetch APIでJSONを送り、成功後に
 | --- | --- | --- | --- |
 | `tagIds`（一覧） | List&lt;Long&gt; | 任意 | 絞り込み対象。例は `?tagIds=3&tagIds=5`。未指定なら全件。 |
 | `title`、`content` | String | 条件付き | タイトルは255文字以内、本文は10,000文字以内。少なくとも一方を入力し、未入力の項目は空文字とする。 |
-| `autoDelete` | Boolean | 必須 | 有効は `true`、無効は `false`。 |
-| `durationHours` | Integer | 条件付き | 有効時に24または72を送る。既定は24。 |
+| `autoDelete` | Boolean | 必須 | `true` は `memos.memo_type`（VARCHAR）の `AUTO_DELETE`、`false` は `PERMANENT` に対応する。 |
+| `durationHours` | Integer | 条件付き | 有効時は24または72が必須。画面の初期値は24。`memos.auto_delete_days`（INTEGER）には24時間を1日、72時間を3日として保存し、取得時は時間に戻す。無効時は送信せず、DBではNULLとする。 |
 | `tagIds`（保存） | List&lt;Long&gt; | 任意 | 付与するタグのID。更新時は空配列で全解除し、省略時は変更しない。 |
 | `version` | Long | 更新時のみ必須 | 編集開始時または直前の保存成功時に受け取った版番号。第2章の例を参照。 |
 
@@ -242,6 +242,17 @@ API-001・002の登録・ログインもFetch APIでJSONを送り、成功後に
   ]
 }
 ```
+
+**削除確認状態（`memos.confirmation_status`、VARCHAR）**　サーバーが管理し、画面からは指定しない。期限到達時に利用者の確認モードを参照する。
+
+| 条件・操作 | 確認状態と処理 |
+| --- | --- |
+| メモ作成・自動削除の設定または解除（API-008・009） | `NOT_REQUIRED`（確認不要）。離脱時の起点（`countdown_started_at`）と期限（`delete_expires_at`）は4.2節に従い、解除時には両方をNULLに戻す。 |
+| 期限到達時に `AUTO` | `NOT_REQUIRED` のままゴミ箱に移動する。 |
+| 期限到達時に `CONFIRM` | `NOT_REQUIRED` から `PENDING`（確認待ち）に変更する。API-015は本人の未削除の回答待ちメモを返す。 |
+| API-016で全件の回答を確定 | 回答待ちのメモは `KEEP` で `CONFIRMED_KEEP`（永続化）、`DELETE` で `CONFIRMED_DELETE`（ゴミ箱へ移動）に変更する。別端末での変更は4.2節に従う。自動削除済みのメモを `KEEP` で復元できた場合も `CONFIRMED_KEEP` とし、既に確定した回答は上書きしない。 |
+| 回答待ちのまま確認モードを `CONFIRM` から `AUTO` に変更（API-005） | 4.2節の確認後、設定変更と同時に対象メモをゴミ箱へ移動し、API-015の対象から外す。削除理由は `AUTO_DELETE` とする。 |
+| 通常のゴミ箱から復元 | 自動削除設定を解除し、`NOT_REQUIRED` に戻す。 |
 
 ゴミ箱の保存期間は移動から30日間。個別復元・一括復元ともに確認画面を挟まず、自動削除が設定されていたメモは設定を解除して復元する。完全削除前には対象を確認し、すでに復元されたメモは削除しない。
 
