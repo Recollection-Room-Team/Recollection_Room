@@ -360,7 +360,7 @@
 
 ### 2-13. diary_reward_unlocks（日記報酬解放状況）
 
-ユーザーごとの日記報酬の解放状況を管理する。
+ユーザーごとの日記報酬の解放状況および通知状況を管理する。
 
 | No. | カラム名 | データ型 | NULL許可 | 主キー | 外部キー | UNIQUE制約 | デフォルト値 | 説明 |
 |---|---|---|---|---|---|---|---|---|
@@ -368,12 +368,19 @@
 | 2 | user_id | BIGINT | 不可 |  | users.user_id |  |  | ユーザーID |
 | 3 | reward_content_id | BIGINT | 不可 |  | diary_reward_contents.reward_content_id |  |  | 報酬内容ID |
 | 4 | unlocked_at | TIMESTAMP | 不可 |  |  |  | CURRENT_TIMESTAMP | 報酬解放日時 |
+| 5 | notified_at | TIMESTAMP | 可 |  |  |  | NULL | 報酬解放の通知日時 |
 
 **制約・補足**
 
 - 同じユーザーが同じ報酬を重複して解放できないようにする。
 - 一度解放した報酬は、日記記事を削除しても解放状態を維持する。
 - `user_id` と `reward_content_id` の組み合わせに複合UNIQUE制約を設定する。
+- `unlocked_at` は報酬の解放日時を管理する。
+- 報酬解放時は `notified_at` をNULLとして登録する。
+- 日記側ホーム画面（SC-14）の表示時に、ログイン中の利用者の `notified_at` がNULLである報酬を未通知報酬として取得する。
+- 未通知報酬の通知表示後、`notified_at` に通知日時を記録する。
+- 通知表示前にブラウザを閉じた場合は、`notified_at` をNULLのまま維持し、次回のホーム画面表示時に再度通知対象とする。
+- `notified_at` に日時が設定された報酬は通知済みとして扱い、通常のホーム画面再表示時には再通知しない。
 
 ### 2-14. diary_archive_unlocks（日記アーカイブ解放状況）
 
