@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <UserObject label="" mermaidData="{&#xa;  &quot;data&quot;: &quot;flowchart LR\n\n%% 凡例: 実線=正常系 / 破線=エラー・例外系 / 両矢印=オーバーレイ表示（画面は遷移しない） / 角丸=オーバーレイ・モーダル / ひし形=条件分岐\n%% HTTP: 400=該当画面内で通知 / 401=SC-01 / 403=SC-37 / 404=SC-36 / 408=SC-29 / 409=SC-33 / 413=SC-30\n%%       500・503=SC-32 / 502=SC-32 / 504=SC-29（保存処理の場合）\n\nSTART((\&quot;起動\&quot;))\n\nsubgraph G_AUTH[\&quot;認証・初回\&quot;]\n    D_SESSION{\&quot;ログイン済み？\&quot;}\n    SC01[\&quot;&lt;b&gt;SC-01: ログイン&lt;/b&gt;&lt;br/&gt;・メールアドレス／パスワード入力&lt;br/&gt;・ログイン&lt;br/&gt;・新規登録へ\&quot;]\n    D_LOGIN{\&quot;認証成功？\&quot;}\n    SC02[\&quot;&lt;b&gt;SC-02: 新規登録&lt;/b&gt;&lt;br/&gt;・メールアドレス／パスワード入力&lt;br/&gt;・登録後は自動ログイン\&quot;]\n    D_REGISTER{\&quot;登録可能？\&quot;}\n    SC03[\&quot;&lt;b&gt;SC-03: 認証エラー&lt;/b&gt;&lt;br/&gt;・ログイン失敗の表示&lt;br/&gt;・登録済みメールアドレスの表示&lt;br/&gt;・SC-01／SC-02内に表示\&quot;]\n    SC04([\&quot;&lt;b&gt;SC-04: 初回案内&lt;/b&gt;&lt;br/&gt;・管理者くんによる使い方案内（初回のみ）&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる\&quot;])\nend\n\nsubgraph G_MEMO[\&quot;メモ側\&quot;]\n    SC05[\&quot;&lt;b&gt;SC-05: メモ側ホーム&lt;/b&gt;&lt;br/&gt;・管理者くん／セリフ&lt;br/&gt;・新規作成／メモ一覧／ごみ箱&lt;br/&gt;・日記側切替／ヘルプ／設定\&quot;]\n    SC06([\&quot;&lt;b&gt;SC-06: 期限切れメモの確認&lt;/b&gt;&lt;br/&gt;・残す／消す&lt;br/&gt;・一括操作&lt;br/&gt;・回答完了まで他画面へ移動不可&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\n    SC07[\&quot;&lt;b&gt;SC-07: メモ一覧&lt;/b&gt;&lt;br/&gt;・タブで絞り込み&lt;br/&gt;・自動削除アイコン&lt;br/&gt;・新規作成／削除\&quot;]\n    SC08[\&quot;&lt;b&gt;SC-08: メモの作成・編集&lt;/b&gt;&lt;br/&gt;・自動保存／未保存内容の自動復元と通知&lt;br/&gt;・画像添付（処理中表示、進捗率なし）&lt;br/&gt;・タグ設定／削除&lt;br/&gt;・自動削除の設定・解除\&quot;]\n    SC10[\&quot;&lt;b&gt;SC-10: タグの設定・管理&lt;/b&gt;&lt;br/&gt;・タグ付与&lt;br/&gt;・追加／名称変更／削除\&quot;]\n    SC11([\&quot;&lt;b&gt;SC-11: メモの削除確認&lt;/b&gt;&lt;br/&gt;・削除する（ごみ箱へ移動）／キャンセル&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\n    SC12[\&quot;&lt;b&gt;SC-12: メモのごみ箱&lt;/b&gt;&lt;br/&gt;・削除日時の降順表示&lt;br/&gt;・復元／個別・一括の完全削除&lt;br/&gt;・操作後もこの画面に留まる\&quot;]\n    SC35([\&quot;&lt;b&gt;SC-35: 自動削除の期間選択&lt;/b&gt;&lt;br/&gt;・1日（規定値）／3日&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\nend\n\nsubgraph G_DIARY[\&quot;日記側\&quot;]\n    SC14[\&quot;&lt;b&gt;SC-14: 日記側ホーム&lt;/b&gt;&lt;br/&gt;・月の満ち欠け／一年前の記録通知&lt;br/&gt;・新しいページの解放通知と管理者くんのセリフ&lt;br/&gt;・日記一覧／日記作成／サブ日記&lt;br/&gt;・古紙一覧／ごみ箱／管理者くんの日記&lt;br/&gt;・メモ側切替／設定／ヘルプ\&quot;]\n    SC15[\&quot;&lt;b&gt;SC-15: 日記一覧（メイン）&lt;/b&gt;&lt;br/&gt;・メイン日記のみ表示&lt;br/&gt;・作成／編集／削除&lt;br/&gt;・サブ日記へ\&quot;]\n    SC16[\&quot;&lt;b&gt;SC-16: 日記の作成・編集&lt;/b&gt;&lt;br/&gt;・メイン／サブ日記&lt;br/&gt;・自動保存／未保存内容の自動復元と通知&lt;br/&gt;・画像添付（処理中表示、進捗率なし）\&quot;]\n    SC17[\&quot;&lt;b&gt;SC-17: サブ日記一覧&lt;/b&gt;&lt;br/&gt;・サブ日記（フォルダ）一覧&lt;br/&gt;・サブ日記作成\&quot;]\n    SC18[\&quot;&lt;b&gt;SC-18: サブ日記の作成&lt;/b&gt;&lt;br/&gt;・名称入力&lt;br/&gt;・作成\&quot;]\n    SC19[\&quot;&lt;b&gt;SC-19: サブ日記内の日記一覧&lt;/b&gt;&lt;br/&gt;・日記一覧／日記作成&lt;br/&gt;・日記／サブ日記の削除\&quot;]\n    SC20([\&quot;&lt;b&gt;SC-20: 日記・サブ日記の削除確認&lt;/b&gt;&lt;br/&gt;・日記1件／サブ日記（中身を含む）の削除&lt;br/&gt;・メイン日記自体は削除不可&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\n    SC21[\&quot;&lt;b&gt;SC-21: 日記のごみ箱&lt;/b&gt;&lt;br/&gt;・復元／完全削除&lt;br/&gt;・サブ日記は1項目で表示&lt;br/&gt;・操作後もこの画面に留まる\&quot;]\n    SC22[\&quot;&lt;b&gt;SC-22: 管理者くんの日記（一覧・アーカイブ）&lt;/b&gt;&lt;br/&gt;・月ごとのページ一覧&lt;br/&gt;・アーカイブ\&quot;]\n    SC23[\&quot;&lt;b&gt;SC-23: 管理者くんの日記（ページ表示）&lt;/b&gt;&lt;br/&gt;・解放済みページの本文&lt;br/&gt;・前後ページへ移動\&quot;]\nend\n\nsubgraph G_PAPER[\&quot;古紙\&quot;]\n    SC24[\&quot;&lt;b&gt;SC-24: 古紙の作成&lt;/b&gt;&lt;br/&gt;・本文のみ入力&lt;br/&gt;・手放す（投稿）&lt;br/&gt;・戻ると入力内容を破棄\&quot;]\n    SC25[\&quot;&lt;b&gt;SC-25: 古紙の一覧&lt;/b&gt;&lt;br/&gt;・投稿日時の降順／残り時間&lt;br/&gt;・スワイプ／ドラッグで一括して手放す&lt;br/&gt;・確認画面なし&lt;br/&gt;・0件時の案内なし\&quot;]\nend\n\nsubgraph G_SHARED[\&quot;メモ・日記 共通部品\&quot;]\n    SC09([\&quot;&lt;b&gt;SC-09: 画像の削除確認&lt;/b&gt;&lt;br/&gt;・削除する（復元不可）／キャンセル&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\n    SC13([\&quot;&lt;b&gt;SC-13: 完全削除の確認&lt;/b&gt;&lt;br/&gt;・完全削除（復元不可）／キャンセル&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\n    SC28([\&quot;&lt;b&gt;SC-28: 画像の拡大表示&lt;/b&gt;&lt;br/&gt;・画像を拡大&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる\&quot;])\n    SC31[\&quot;&lt;b&gt;SC-31: 空の状態&lt;/b&gt;&lt;br/&gt;・メモ／日記が0件の案内&lt;br/&gt;・SC-07／SC-15内に表示\&quot;]\n    SC33([\&quot;&lt;b&gt;SC-33: 編集の競合（409）&lt;/b&gt;&lt;br/&gt;・採用する内容を選択&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\nend\n\nsubgraph G_SETTING[\&quot;設定・ヘルプ\&quot;]\n    SC26[\&quot;&lt;b&gt;SC-26: 設定&lt;/b&gt;&lt;br/&gt;・確認モード（おまかせ／確認する）&lt;br/&gt;・ヘルプ&lt;br/&gt;・ログアウト\&quot;]\n    SC27[\&quot;&lt;b&gt;SC-27: ヘルプ&lt;/b&gt;&lt;br/&gt;・機能説明&lt;br/&gt;・操作方法\&quot;]\n    SC34([\&quot;&lt;b&gt;SC-34: 確認モード変更の確認&lt;/b&gt;&lt;br/&gt;・確認対象の件数／変更する／キャンセル&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\nend\n\nsubgraph G_ERROR[\&quot;例外・エラー\&quot;]\n    SC29[\&quot;&lt;b&gt;SC-29: 保存失敗・通信断&lt;/b&gt;&lt;br/&gt;・入力内容を保持&lt;br/&gt;・通信復旧後に自動再保存&lt;br/&gt;・手動再試行\&quot;]\n    SC30[\&quot;&lt;b&gt;SC-30: 画像の添付エラー&lt;/b&gt;&lt;br/&gt;・添付上限超過&lt;br/&gt;・アップロード失敗&lt;br/&gt;・HEIC変換失敗\&quot;]\n    DATA[\&quot;データを参照・操作する呼び出し元画面\&quot;]\n    SC36[\&quot;&lt;b&gt;SC-36: 対象データが見つからない（404）&lt;/b&gt;&lt;br/&gt;・削除済み／存在しないデータ&lt;br/&gt;・ホームへ戻る\&quot;]\n    SC37[\&quot;&lt;b&gt;SC-37: アクセス権限エラー（403）&lt;/b&gt;&lt;br/&gt;・閲覧／操作の権限なし&lt;br/&gt;・管理者くんの日記の未解放は対象外&lt;br/&gt;・ホームへ戻る\&quot;]\n    ANY((\&quot;全画面\&quot;))\n    N400[\&quot;該当画面内で&lt;br/&gt;入力・リクエスト不備を通知\&quot;]\n    SC32[\&quot;&lt;b&gt;SC-32: システムエラー&lt;/b&gt;&lt;br/&gt;・予期しない内部異常&lt;br/&gt;（DBアクセス失敗、サーバー内部例外、想定外の結果）&lt;br/&gt;・内部情報は非表示&lt;br/&gt;・管理者くんの口調で案内\&quot;]\n    D_RECOVER{\&quot;復帰可能？\&quot;}\n    FALLBACK[\&quot;適切な画面へ誘導\&quot;]\nend\n\n%% 認証・初回\nSTART --&gt;|\&quot;アプリ起動\&quot;| D_SESSION\nD_SESSION --&gt;|\&quot;ログイン済み\&quot;| SC05\nD_SESSION --&gt;|\&quot;未ログイン\&quot;| SC01\nSC01 --&gt;|\&quot;ログインボタン\&quot;| D_LOGIN\nSC01 --&gt;|\&quot;新規登録リンク\&quot;| SC02\nSC02 --&gt;|\&quot;ログインへ戻る\&quot;| SC01\nSC02 --&gt;|\&quot;登録ボタン\&quot;| D_REGISTER\nD_LOGIN --&gt;|\&quot;成功\&quot;| SC05\nD_LOGIN -.-&gt;|\&quot;失敗\&quot;| SC03\nD_REGISTER --&gt;|\&quot;成功（自動ログイン）\&quot;| SC05\nD_REGISTER -.-&gt;|\&quot;同一メールアドレスあり\&quot;| SC03\nSC03 -.-&gt;|\&quot;ログイン情報を再入力\&quot;| SC01\nSC03 -.-&gt;|\&quot;登録情報を修正\&quot;| SC02\nSC05 &lt;--&gt;|\&quot;初回のみ表示\&quot;| SC04\n\n%% メモ側ホームと期限切れ確認\n\nSC05 &lt;--&gt;|\&quot;期限切れメモあり（確認する）&lt;br/&gt;※おまかせは表示せず自動削除\&quot;| SC06\n\n%% メモ\nSC05 --&gt;|\&quot;メモ一覧ボタン\&quot;| SC07\nSC05 --&gt;|\&quot;新規作成ボタン\&quot;| SC08\nSC05 --&gt;|\&quot;ごみ箱ボタン\&quot;| SC12\nSC07 --&gt;|\&quot;メモ選択／新規作成\&quot;| SC08\nSC07 --&gt;|\&quot;0件の場合\&quot;| SC31\nSC31 --&gt;|\&quot;新規作成（SC-07内）\&quot;| SC08\nSC07 &lt;--&gt;|\&quot;削除ボタン\&quot;| SC11\nSC08 &lt;--&gt;|\&quot;削除ボタン\&quot;| SC11\nSC08 --&gt;|\&quot;タグ設定ボタン\&quot;| SC10\nSC10 --&gt;|\&quot;完了\&quot;| SC08\nSC08 &lt;--&gt;|\&quot;自動削除ボタン\&quot;| SC35\nSC12 &lt;--&gt;|\&quot;完全削除（個別／一括）\&quot;| SC13\n\n%% 側の切り替え\nSC05 --&gt;|\&quot;日記側へ切り替え\&quot;| SC14\nSC14 --&gt;|\&quot;メモ側へ切り替え\&quot;| SC05\n\n%% 日記\nSC14 --&gt;|\&quot;日記一覧ボタン\&quot;| SC15\nSC14 --&gt;|\&quot;日記作成ボタン（メイン）\&quot;| SC16\nSC14 --&gt;|\&quot;サブ日記ボタン\&quot;| SC17\nSC14 --&gt;|\&quot;ごみ箱ボタン\&quot;| SC21\nSC14 --&gt;|\&quot;管理者くんの日記ボタン\&quot;| SC22\nSC15 --&gt;|\&quot;日記選択／新規作成\&quot;| SC16\nSC15 --&gt;|\&quot;0件の場合\&quot;| SC31\nSC31 --&gt;|\&quot;新規作成（SC-15内）\&quot;| SC16\nSC15 --&gt;|\&quot;サブ日記ボタン\&quot;| SC17\nSC17 --&gt;|\&quot;作成ボタン\&quot;| SC18\nSC17 --&gt;|\&quot;サブ日記を選択\&quot;| SC19\nSC18 --&gt;|\&quot;作成完了\&quot;| SC19\nSC18 -.-&gt;|\&quot;キャンセル\&quot;| SC17\nSC19 --&gt;|\&quot;日記選択／日記作成\&quot;| SC16\n\n%% 削除（画面は遷移せず、表示内容のみ更新）\nSC15 &lt;--&gt;|\&quot;削除ボタン\&quot;| SC20\nSC16 &lt;--&gt;|\&quot;削除ボタン\&quot;| SC20\nSC19 &lt;--&gt;|\&quot;日記／サブ日記の削除\&quot;| SC20\nSC21 &lt;--&gt;|\&quot;完全削除ボタン\&quot;| SC13\n\n%% 管理者くんの日記\nSC22 --&gt;|\&quot;解放済みページを選択\&quot;| SC23\nSC23 --&gt;|\&quot;一覧へ戻る\&quot;| SC22\n\n%% 古紙\nSC14 --&gt;|\&quot;古紙一覧を開く\&quot;| SC25\nSC25 --&gt;|\&quot;新規作成ボタン\&quot;| SC24\nSC24 --&gt;|\&quot;手放すボタン\&quot;| SC25\nSC24 -.-&gt;|\&quot;戻る（入力内容を破棄）\&quot;| SC25\n\n%% 画像・競合\nSC08 &lt;--&gt;|\&quot;画像の削除ボタン\&quot;| SC09\nSC16 &lt;--&gt;|\&quot;画像の削除ボタン\&quot;| SC09\nSC08 &lt;--&gt;|\&quot;画像をタップ\&quot;| SC28\nSC16 &lt;--&gt;|\&quot;画像をタップ\&quot;| SC28\nSC08 &lt;-.-&gt;|\&quot;409：編集の競合\&quot;| SC33\nSC16 &lt;-.-&gt;|\&quot;409：編集の競合\&quot;| SC33\n\n%% 保存・添付エラー\nSC08 -.-&gt;|\&quot;保存失敗／通信断（408・504）\&quot;| SC29\nSC16 -.-&gt;|\&quot;保存失敗／通信断（408・504）\&quot;| SC29\nSC29 -.-&gt;|\&quot;再保存成功（メモ）\&quot;| SC08\nSC29 -.-&gt;|\&quot;再保存成功（日記）\&quot;| SC16\nSC08 -.-&gt;|\&quot;画像の添付に失敗（413を含む）\&quot;| SC30\nSC16 -.-&gt;|\&quot;画像の添付に失敗（413を含む）\&quot;| SC30\nSC30 -.-&gt;|\&quot;閉じて選び直す（メモ）\&quot;| SC08\nSC30 -.-&gt;|\&quot;閉じて選び直す（日記）\&quot;| SC16\n\n%% 404・403\nDATA -.-&gt;|\&quot;404\&quot;| SC36\nDATA -.-&gt;|\&quot;403\&quot;| SC37\nSC37 -.-&gt;|\&quot;ホームへ戻る\&quot;| SC05\nSC36 -.-&gt;|\&quot;ホームへ戻る\&quot;| SC05\n\n%% 設定・ヘルプ\nSC05 --&gt;|\&quot;設定ボタン\&quot;| SC26\nSC14 --&gt;|\&quot;設定ボタン\&quot;| SC26\nSC05 --&gt;|\&quot;ヘルプボタン\&quot;| SC27\nSC14 --&gt;|\&quot;ヘルプボタン\&quot;| SC27\nSC26 --&gt;|\&quot;ヘルプ\&quot;| SC27\nSC26 &lt;--&gt;|\&quot;確認する→おまかせに変更\&quot;| SC34\nSC26 --&gt;|\&quot;ログアウト\&quot;| SC01\n\n%% 全画面共通の例外\nANY -.-&gt;|\&quot;400\&quot;| N400\nANY -.-&gt;|\&quot;401：再ログイン\&quot;| SC01\nANY -.-&gt;|\&quot;500・502・503\&quot;| SC32\nSC32 -.-&gt;|\&quot;再試行／閉じる\&quot;| D_RECOVER\nD_RECOVER -.-&gt;|\&quot;可能：発生元の処理を再試行、または発生前の画面へ\&quot;| ANY\nD_RECOVER -.-&gt;|\&quot;不可\&quot;| FALLBACK\n\n%% スタイル\nclassDef error fill:#fdecea,stroke:#c0392b,color:#333333\nclassDef modal fill:#fff8e1,stroke:#b7791f,color:#333333\nclassDef decision fill:#eef2ff,stroke:#4c51bf,color:#333333\n\nclass SC03,SC29,SC30,SC32,SC36,SC37 error\nclass SC04,SC06,SC09,SC11,SC13,SC20,SC28,SC33,SC34,SC35 modal\nclass D_SESSION,D_LOGIN,D_REGISTER,D_RECOVER decision&quot;,&#xa;  &quot;config&quot;: null,&#xa;  &quot;version&quot;: &quot;12&quot;&#xa;}" id="BXUHYDjnn7puTmk-SDfH-1">
+        <UserObject label="" mermaidData="{&#xa;  &quot;data&quot;: &quot;flowchart LR\n\n%% 凡例: 実線=正常系 / 破線=エラー・例外系 / 両矢印=オーバーレイ表示（画面は遷移しない） / 角丸=オーバーレイ・モーダル / ひし形=条件分岐\n%% HTTP: 400=該当画面内で通知 / 401=SC-01 / 403=SC-37 / 404=SC-36 / 408=SC-29 / 409=SC-33 / 413=SC-30\n%%       500・503=SC-32 / 502=SC-32 / 504=SC-29（保存処理の場合）\n\nSTART((\&quot;起動\&quot;))\n\nsubgraph G_AUTH[\&quot;認証・初回\&quot;]\n    D_SESSION{\&quot;ログイン済み？\&quot;}\n    SC01[\&quot;&lt;b&gt;SC-01: ログイン&lt;/b&gt;&lt;br/&gt;・メールアドレス／パスワード入力&lt;br/&gt;・ログイン&lt;br/&gt;・新規登録へ\&quot;]\n    D_LOGIN{\&quot;認証成功？\&quot;}\n    SC02[\&quot;&lt;b&gt;SC-02: 新規登録&lt;/b&gt;&lt;br/&gt;・メールアドレス／パスワード／&lt;br/&gt;パスワード（確認）入力&lt;br/&gt;・登録後は自動ログイン\&quot;]\n    D_REGISTER{\&quot;登録可能？\&quot;}\n    SC03[\&quot;&lt;b&gt;SC-03: 認証エラー&lt;/b&gt;&lt;br/&gt;・ログイン失敗の表示&lt;br/&gt;・登録済みメールアドレスの表示（409）&lt;br/&gt;・SC-01／SC-02内に表示\&quot;]\n    SC04([\&quot;&lt;b&gt;SC-04: 初回案内&lt;/b&gt;&lt;br/&gt;・管理者くんによる使い方案内（初回のみ）&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる\&quot;])\nend\n\nsubgraph G_MEMO[\&quot;メモ側\&quot;]\n    SC05[\&quot;&lt;b&gt;SC-05: メモ側ホーム&lt;/b&gt;&lt;br/&gt;・管理者くん／セリフ&lt;br/&gt;・新規作成／メモ一覧／ごみ箱&lt;br/&gt;・日記側切替／ヘルプ／設定\&quot;]\n    SC06([\&quot;&lt;b&gt;SC-06: 期限切れメモの確認&lt;/b&gt;&lt;br/&gt;・残す／消す&lt;br/&gt;・一括操作&lt;br/&gt;・回答完了まで他画面へ移動不可&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\n    SC07[\&quot;&lt;b&gt;SC-07: メモ一覧&lt;/b&gt;&lt;br/&gt;・タグで絞り込み&lt;br/&gt;・自動削除アイコン&lt;br/&gt;・新規作成／削除\&quot;]\n    SC08[\&quot;&lt;b&gt;SC-08: メモの作成・編集&lt;/b&gt;&lt;br/&gt;・自動保存（離脱時は保存完了を待つ）&lt;br/&gt;・画像添付（処理中表示、進捗率なし）&lt;br/&gt;・タグ設定／削除&lt;br/&gt;・自動削除の設定・解除\&quot;]\n    SC10[\&quot;&lt;b&gt;SC-10: タグの設定・管理&lt;/b&gt;&lt;br/&gt;・タグ付与&lt;br/&gt;・追加／名称変更／削除\&quot;]\n    SC11([\&quot;&lt;b&gt;SC-11: メモの削除確認&lt;/b&gt;&lt;br/&gt;・削除する（ごみ箱へ移動）／キャンセル&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・一覧で削除：留まり表示更新&lt;br/&gt;・SC-08で削除：SC-07へ&lt;br/&gt;・キャンセル：呼び出し元に留まる\&quot;])\n    SC12[\&quot;&lt;b&gt;SC-12: メモのごみ箱&lt;/b&gt;&lt;br/&gt;・削除日時の降順表示&lt;br/&gt;・選択モード&lt;br/&gt;・個別選択／解除&lt;br/&gt;・全選択／全解除&lt;br/&gt;・個別／一括の復元・完全削除&lt;br/&gt;・完全削除時のみSC-13&lt;br/&gt;・操作後は留まり表示更新&lt;br/&gt;・再復元／期限超過はここで通知\&quot;]\n    SC35([\&quot;&lt;b&gt;SC-35: 自動削除の期間選択&lt;/b&gt;&lt;br/&gt;・1日（規定値）／3日&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\nend\n\nsubgraph G_DIARY[\&quot;日記側\&quot;]\n    SC14[\&quot;&lt;b&gt;SC-14: 日記側ホーム&lt;/b&gt;&lt;br/&gt;・月の満ち欠け／一年前の記録通知&lt;br/&gt;・解放通知とセリフは次の表示時&lt;br/&gt;（重複通知なし）&lt;br/&gt;・一年前の記録&lt;br/&gt;「見てみる」→SC-16&lt;br/&gt;「見ない」→留まる&lt;br/&gt;・日記一覧／日記作成／サブ日記&lt;br/&gt;・古紙一覧／ごみ箱／管理者くんの日記&lt;br/&gt;・メモ側切替／設定／ヘルプ\&quot;]\n    SC15[\&quot;&lt;b&gt;SC-15: 日記一覧（メイン）&lt;/b&gt;&lt;br/&gt;・メイン日記のみ表示&lt;br/&gt;・作成／編集／削除&lt;br/&gt;・サブ日記へ\&quot;]\n    SC16[\&quot;&lt;b&gt;SC-16: 日記の作成・編集&lt;/b&gt;&lt;br/&gt;・メイン／サブ日記&lt;br/&gt;・自動保存（離脱時は保存完了を待つ）&lt;br/&gt;・画像添付（処理中表示、進捗率なし）\&quot;]\n    SC17[\&quot;&lt;b&gt;SC-17: サブ日記一覧&lt;/b&gt;&lt;br/&gt;・サブ日記（フォルダ）一覧&lt;br/&gt;・サブ日記作成\&quot;]\n    SC18[\&quot;&lt;b&gt;SC-18: サブ日記の作成&lt;/b&gt;&lt;br/&gt;・名称入力&lt;br/&gt;・作成\&quot;]\n    SC19[\&quot;&lt;b&gt;SC-19: サブ日記内の日記一覧&lt;/b&gt;&lt;br/&gt;・日記一覧／日記作成&lt;br/&gt;・日記／サブ日記の削除\&quot;]\n    SC20([\&quot;&lt;b&gt;SC-20: 日記・サブ日記の削除確認&lt;/b&gt;&lt;br/&gt;・日記1件／サブ日記（中身を含む）の削除&lt;br/&gt;・メイン日記自体は削除不可&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・一覧で削除：留まり表示更新&lt;br/&gt;・SC-16で削除：&lt;br/&gt;メインはSC-15、サブはSC-19へ&lt;br/&gt;・フォルダ削除：SC-17へ&lt;br/&gt;・キャンセル：呼び出し元に留まる\&quot;])\n    SC21[\&quot;&lt;b&gt;SC-21: 日記のごみ箱&lt;/b&gt;&lt;br/&gt;・サブ日記は1項目で表示&lt;br/&gt;・フォルダ完全削除は全記事が対象&lt;br/&gt;・選択モード&lt;br/&gt;・個別選択／解除&lt;br/&gt;・全選択／全解除&lt;br/&gt;・個別／一括の復元・完全削除&lt;br/&gt;・完全削除時のみSC-13&lt;br/&gt;・操作後は留まり表示更新&lt;br/&gt;・再復元／期限超過はここで通知\&quot;]\n    SC22[\&quot;&lt;b&gt;SC-22: 管理者くんの日記（一覧・アーカイブ）&lt;/b&gt;&lt;br/&gt;・月ごとのページ一覧&lt;br/&gt;・アーカイブ&lt;br/&gt;・未解放は閲覧不可を案内\&quot;]\n    SC23[\&quot;&lt;b&gt;SC-23: 管理者くんの日記（ページ表示）&lt;/b&gt;&lt;br/&gt;・解放済みページの本文&lt;br/&gt;・前後ページへ移動\&quot;]\nend\n\nsubgraph G_PAPER[\&quot;古紙\&quot;]\n    SC24[\&quot;&lt;b&gt;SC-24: 古紙の作成&lt;/b&gt;&lt;br/&gt;・本文のみ入力&lt;br/&gt;・手放す（投稿）&lt;br/&gt;・戻ると入力内容を破棄\&quot;]\n    SC25[\&quot;&lt;b&gt;SC-25: 古紙の一覧&lt;/b&gt;&lt;br/&gt;・投稿日時の降順（残り時間は非表示）&lt;br/&gt;・スワイプ／ドラッグで一括して手放す&lt;br/&gt;・確認画面なし&lt;br/&gt;・0件時の案内なし\&quot;]\nend\n\nsubgraph G_SHARED[\&quot;メモ・日記 共通部品\&quot;]\n    SC09([\&quot;&lt;b&gt;SC-09: 画像の削除確認&lt;/b&gt;&lt;br/&gt;・削除する（復元不可）／キャンセル&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\n    SC13([\&quot;&lt;b&gt;SC-13: 完全削除の確認&lt;/b&gt;&lt;br/&gt;・完全削除（復元不可）／キャンセル&lt;br/&gt;・フォルダを含む場合は警告：&lt;br/&gt;所属する全記事を完全削除&lt;br/&gt;（個別削除済みも含む）&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\n    SC28([\&quot;&lt;b&gt;SC-28: 画像の拡大表示&lt;/b&gt;&lt;br/&gt;・画像を拡大&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる\&quot;])\n    SC31[\&quot;&lt;b&gt;SC-31: 空の状態&lt;/b&gt;&lt;br/&gt;・メモ／日記が0件の案内&lt;br/&gt;・SC-07／SC-15内に表示\&quot;]\n    SC33([\&quot;&lt;b&gt;SC-33: 編集の競合（409）&lt;/b&gt;&lt;br/&gt;・採用する内容を選択&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\nend\n\nsubgraph G_SETTING[\&quot;設定・ヘルプ\&quot;]\n    SC26[\&quot;&lt;b&gt;SC-26: 設定&lt;/b&gt;&lt;br/&gt;・確認モード（おまかせ／確認する）&lt;br/&gt;・ヘルプ&lt;br/&gt;・ログアウト\&quot;]\n    SC27[\&quot;&lt;b&gt;SC-27: ヘルプ&lt;/b&gt;&lt;br/&gt;・機能説明&lt;br/&gt;・操作方法\&quot;]\n    SC34([\&quot;&lt;b&gt;SC-34: 確認モード変更の確認&lt;/b&gt;&lt;br/&gt;・確認対象の件数／変更する／キャンセル&lt;br/&gt;・呼び出し元の画面上にオーバーレイ表示&lt;br/&gt;・閉じると呼び出し元の画面に留まる&lt;br/&gt;・操作後は呼び出し元の画面に留まる\&quot;])\nend\n\nsubgraph G_ERROR[\&quot;例外・エラー\&quot;]\n    SC29[\&quot;&lt;b&gt;SC-29: 保存失敗・通信断&lt;/b&gt;&lt;br/&gt;・編集画面に留まり内容を保持&lt;br/&gt;・保存失敗を通知&lt;br/&gt;・通信復旧後に自動再保存&lt;br/&gt;・手動再試行\&quot;]\n    SC30[\&quot;&lt;b&gt;SC-30: 画像の添付エラー&lt;/b&gt;&lt;br/&gt;・添付上限超過&lt;br/&gt;・アップロード失敗&lt;br/&gt;・HEIC変換失敗&lt;br/&gt;・対応外の画像形式（415）\&quot;]\n    DATA[\&quot;データを参照・操作する呼び出し元画面\&quot;]\n    SC36[\&quot;&lt;b&gt;SC-36: 対象データが見つからない（404）&lt;/b&gt;&lt;br/&gt;・削除済み／存在しないデータ&lt;br/&gt;・他ユーザーの個人データ&lt;br/&gt;・操作画面内で通知する場合あり&lt;br/&gt;・ホームへ戻る\&quot;]\n    SC37[\&quot;&lt;b&gt;SC-37: アクセス権限エラー（403）&lt;/b&gt;&lt;br/&gt;・閲覧／操作の権限なし&lt;br/&gt;・管理者くんの日記の未解放は対象外&lt;br/&gt;（閲覧不可を案内）&lt;br/&gt;・ホームへ戻る\&quot;]\n    ANY((\&quot;全画面\&quot;))\n    N400[\&quot;該当画面内で&lt;br/&gt;入力・リクエスト不備を通知&lt;br/&gt;（400・422）\&quot;]\n    SC32[\&quot;&lt;b&gt;SC-32: システムエラー&lt;/b&gt;&lt;br/&gt;・予期しない内部異常&lt;br/&gt;（DBアクセス失敗、サーバー内部例外、想定外の結果）&lt;br/&gt;・内部情報は非表示&lt;br/&gt;・管理者くんの口調で案内\&quot;]\n    D_RECOVER{\&quot;復帰可能？\&quot;}\n    FALLBACK[\&quot;適切な画面へ誘導\&quot;]\nend\n\n%% 認証・初回\nSTART --&gt;|\&quot;アプリ起動\&quot;| D_SESSION\nD_SESSION --&gt;|\&quot;ログイン済み\&quot;| SC05\nD_SESSION --&gt;|\&quot;未ログイン\&quot;| SC01\nSC01 --&gt;|\&quot;ログインボタン\&quot;| D_LOGIN\nSC01 --&gt;|\&quot;新規登録リンク\&quot;| SC02\nSC02 --&gt;|\&quot;ログインへ戻る\&quot;| SC01\nSC02 --&gt;|\&quot;登録ボタン\&quot;| D_REGISTER\nD_LOGIN --&gt;|\&quot;成功\&quot;| SC05\nD_LOGIN -.-&gt;|\&quot;失敗\&quot;| SC03\nD_REGISTER --&gt;|\&quot;成功（自動ログイン）\&quot;| SC05\nD_REGISTER -.-&gt;|\&quot;同一メールアドレスあり（409）\&quot;| SC03\nSC03 -.-&gt;|\&quot;ログイン情報を再入力\&quot;| SC01\nSC03 -.-&gt;|\&quot;登録情報を修正\&quot;| SC02\nSC05 &lt;--&gt;|\&quot;初回のみ表示\&quot;| SC04\n\n%% メモ側ホームと期限切れ確認\n\nSC05 &lt;--&gt;|\&quot;期限切れメモあり（確認する）&lt;br/&gt;※おまかせは表示せず自動削除\&quot;| SC06\n\n%% メモ\nSC05 --&gt;|\&quot;メモ一覧ボタン\&quot;| SC07\nSC05 --&gt;|\&quot;新規作成ボタン\&quot;| SC08\nSC05 --&gt;|\&quot;ごみ箱ボタン\&quot;| SC12\nSC07 --&gt;|\&quot;メモ選択／新規作成\&quot;| SC08\nSC07 --&gt;|\&quot;0件の場合\&quot;| SC31\nSC31 --&gt;|\&quot;新規作成（SC-07内）\&quot;| SC08\nSC07 &lt;--&gt;|\&quot;削除ボタン\&quot;| SC11\nSC08 &lt;--&gt;|\&quot;削除ボタン\&quot;| SC11\nSC08 --&gt;|\&quot;タグ設定ボタン\&quot;| SC10\nSC10 --&gt;|\&quot;完了\&quot;| SC08\nSC08 &lt;--&gt;|\&quot;自動削除ボタン\&quot;| SC35\nSC12 &lt;--&gt;|\&quot;完全削除（個別／一括）\&quot;| SC13\n\n%% 側の切り替え\nSC05 --&gt;|\&quot;日記側へ切り替え\&quot;| SC14\nSC14 --&gt;|\&quot;メモ側へ切り替え\&quot;| SC05\n\n%% 日記\nSC14 --&gt;|\&quot;日記一覧ボタン\&quot;| SC15\nSC14 --&gt;|\&quot;日記作成ボタン（メイン）／一年前の記録「見てみる」\&quot;| SC16\nSC14 --&gt;|\&quot;サブ日記ボタン\&quot;| SC17\nSC14 --&gt;|\&quot;ごみ箱ボタン\&quot;| SC21\nSC14 --&gt;|\&quot;管理者くんの日記ボタン\&quot;| SC22\nSC15 --&gt;|\&quot;日記選択／新規作成\&quot;| SC16\nSC15 --&gt;|\&quot;0件の場合\&quot;| SC31\nSC31 --&gt;|\&quot;新規作成（SC-15内）\&quot;| SC16\nSC15 --&gt;|\&quot;サブ日記ボタン\&quot;| SC17\nSC17 --&gt;|\&quot;作成ボタン\&quot;| SC18\nSC17 --&gt;|\&quot;サブ日記を選択\&quot;| SC19\nSC18 --&gt;|\&quot;作成完了\&quot;| SC19\nSC18 -.-&gt;|\&quot;キャンセル\&quot;| SC17\nSC19 --&gt;|\&quot;日記選択／日記作成\&quot;| SC16\n\n%% 削除（画面は遷移せず、表示内容のみ更新）\nSC15 &lt;--&gt;|\&quot;削除ボタン\&quot;| SC20\nSC16 &lt;--&gt;|\&quot;削除ボタン\&quot;| SC20\nSC19 &lt;--&gt;|\&quot;日記／サブ日記の削除\&quot;| SC20\nSC21 &lt;--&gt;|\&quot;完全削除ボタン\&quot;| SC13\n\n%% 管理者くんの日記\nSC22 --&gt;|\&quot;解放済みページを選択\&quot;| SC23\nSC23 --&gt;|\&quot;一覧へ戻る\&quot;| SC22\n\n%% 古紙\nSC14 --&gt;|\&quot;古紙一覧を開く\&quot;| SC25\nSC25 --&gt;|\&quot;新規作成ボタン\&quot;| SC24\nSC24 --&gt;|\&quot;手放すボタン\&quot;| SC25\nSC24 -.-&gt;|\&quot;戻る（入力内容を破棄）\&quot;| SC25\n\n%% 画像・競合\nSC08 &lt;--&gt;|\&quot;画像の削除ボタン\&quot;| SC09\nSC16 &lt;--&gt;|\&quot;画像の削除ボタン\&quot;| SC09\nSC08 &lt;--&gt;|\&quot;画像をタップ\&quot;| SC28\nSC16 &lt;--&gt;|\&quot;画像をタップ\&quot;| SC28\nSC08 &lt;-.-&gt;|\&quot;409：編集の競合\&quot;| SC33\nSC16 &lt;-.-&gt;|\&quot;409：編集の競合\&quot;| SC33\n\n%% 保存・添付エラー\nSC08 -.-&gt;|\&quot;保存失敗／通信断（408・504・5xx）\&quot;| SC29\nSC16 -.-&gt;|\&quot;保存失敗／通信断（408・504・5xx）\&quot;| SC29\nSC29 -.-&gt;|\&quot;再保存成功（メモ）\&quot;| SC08\nSC29 -.-&gt;|\&quot;再保存成功（日記）\&quot;| SC16\nSC08 -.-&gt;|\&quot;画像の添付に失敗（413・415を含む）\&quot;| SC30\nSC16 -.-&gt;|\&quot;画像の添付に失敗（413・415を含む）\&quot;| SC30\nSC30 -.-&gt;|\&quot;閉じて選び直す（メモ）\&quot;| SC08\nSC30 -.-&gt;|\&quot;閉じて選び直す（日記）\&quot;| SC16\n\n%% 404・403\nDATA -.-&gt;|\&quot;404\&quot;| SC36\nDATA -.-&gt;|\&quot;403\&quot;| SC37\nSC37 -.-&gt;|\&quot;ホームへ戻る\&quot;| SC05\nSC36 -.-&gt;|\&quot;ホームへ戻る\&quot;| SC05\n\n%% 設定・ヘルプ\nSC05 --&gt;|\&quot;設定ボタン\&quot;| SC26\nSC14 --&gt;|\&quot;設定ボタン\&quot;| SC26\nSC05 --&gt;|\&quot;ヘルプボタン\&quot;| SC27\nSC14 --&gt;|\&quot;ヘルプボタン\&quot;| SC27\nSC26 --&gt;|\&quot;ヘルプ\&quot;| SC27\nSC26 &lt;--&gt;|\&quot;確認する→おまかせに変更\&quot;| SC34\nSC26 --&gt;|\&quot;ログアウト\&quot;| SC01\n\n%% 全画面共通の例外\nANY -.-&gt;|\&quot;400・422\&quot;| N400\nANY -.-&gt;|\&quot;401：再ログイン\&quot;| SC01\nANY -.-&gt;|\&quot;500・502・503（保存失敗を除く）\&quot;| SC32\nSC32 -.-&gt;|\&quot;再試行／閉じる\&quot;| D_RECOVER\nD_RECOVER -.-&gt;|\&quot;可能：発生元の処理を再試行、または発生前の画面へ\&quot;| ANY\nD_RECOVER -.-&gt;|\&quot;不可\&quot;| FALLBACK\n\n%% PR #71で追加した戻り・削除後の遷移\nSC08 --&gt;|\&quot;戻る（保存完了後に移動）\&quot;| SC05\nSC08 --&gt;|\&quot;戻る（保存完了後）／削除後\&quot;| SC07\nSC16 --&gt;|\&quot;戻る（保存完了後）／サブ日記の記事の削除後\&quot;| SC19\nSC16 --&gt;|\&quot;戻る（保存完了後）／メイン日記の削除後\&quot;| SC15\nSC16 --&gt;|\&quot;戻る（保存完了後に移動）\&quot;| SC14\nSC19 --&gt;|\&quot;サブ日記フォルダの削除後\&quot;| SC17\n\n%% スタイル\nclassDef error fill:#fdecea,stroke:#c0392b,color:#333333\nclassDef modal fill:#fff8e1,stroke:#b7791f,color:#333333\nclassDef decision fill:#eef2ff,stroke:#4c51bf,color:#333333\n\nclass SC03,SC29,SC30,SC32,SC36,SC37 error\nclass SC04,SC06,SC09,SC11,SC13,SC20,SC28,SC33,SC34,SC35 modal\nclass D_SESSION,D_LOGIN,D_REGISTER,D_RECOVER decision&quot;,&#xa;  &quot;config&quot;: null,&#xa;  &quot;version&quot;: &quot;12&quot;&#xa;}" id="BXUHYDjnn7puTmk-SDfH-1">
           <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10;" vertex="1">
             <mxGeometry as="geometry" />
           </mxCell>
@@ -14,14 +14,14 @@
             <mxGeometry height="1148" width="1410" x="8409" y="2332" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-29: 保存失敗・通信断&lt;/b&gt;&#xa;・入力内容を保持&#xa;・通信復旧後に自動再保存&#xa;・手動再試行" mermaidId="n:SC29" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-29: 保存失敗・通信断&lt;/b&gt;&#xa;・入力内容を保持&#xa;・通信復旧後に自動再保存&#xa;・手動再試行" id="BXUHYDjnn7puTmk-SDfH-3">
+        <UserObject label="&lt;b&gt;SC-29: 保存失敗・通信断&lt;/b&gt;&#xa;・編集画面に留まり内容を保持&#xa;・保存失敗を通知&#xa;・通信復旧後に自動再保存&#xa;・手動再試行" mermaidId="n:SC29" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-29: 保存失敗・通信断&lt;/b&gt;&#xa;・編集画面に留まり内容を保持&#xa;・保存失敗を通知&#xa;・通信復旧後に自動再保存&#xa;・手動再試行" id="BXUHYDjnn7puTmk-SDfH-3">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-2" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="150" width="152" x="24" y="410" as="geometry" />
+            <mxGeometry height="190" width="152" x="24" y="410" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-30: 画像の添付エラー&lt;/b&gt;&#xa;・添付上限超過&#xa;・アップロード失敗&#xa;・HEIC変換失敗" mermaidId="n:SC30" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-30: 画像の添付エラー&lt;/b&gt;&#xa;・添付上限超過&#xa;・アップロード失敗&#xa;・HEIC変換失敗" id="BXUHYDjnn7puTmk-SDfH-4">
+        <UserObject label="&lt;b&gt;SC-30: 画像の添付エラー&lt;/b&gt;&#xa;・添付上限超過&#xa;・アップロード失敗&#xa;・HEIC変換失敗&#xa;・対応外の画像形式（415）" mermaidId="n:SC30" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-30: 画像の添付エラー&lt;/b&gt;&#xa;・添付上限超過&#xa;・アップロード失敗&#xa;・HEIC変換失敗&#xa;・対応外の画像形式（415）" id="BXUHYDjnn7puTmk-SDfH-4">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-2" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="150" width="152" x="24" y="73" as="geometry" />
+            <mxGeometry height="185" width="152" x="24" y="73" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="データを参照・操作する呼び出し元画面" mermaidId="n:DATA" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="データを参照・操作する呼び出し元画面" id="BXUHYDjnn7puTmk-SDfH-5">
@@ -29,14 +29,14 @@
             <mxGeometry height="87" width="152" x="56" y="273" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-36: 対象データが見つからない（404）&lt;/b&gt;&#xa;・削除済み／存在しないデータ&#xa;・ホームへ戻る" mermaidId="n:SC36" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-36: 対象データが見つからない（404）&lt;/b&gt;&#xa;・削除済み／存在しないデータ&#xa;・ホームへ戻る" id="BXUHYDjnn7puTmk-SDfH-6">
+        <UserObject label="&lt;b&gt;SC-36: 対象データが見つからない（404）&lt;/b&gt;&#xa;・削除済み／存在しないデータ&#xa;・他ユーザーの個人データ&#xa;・操作画面内で通知する場合あり&#xa;・ホームへ戻る" mermaidId="n:SC36" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-36: 対象データが見つからない（404）&lt;/b&gt;&#xa;・削除済み／存在しないデータ&#xa;・他ユーザーの個人データ&#xa;・操作画面内で通知する場合あり&#xa;・ホームへ戻る" id="BXUHYDjnn7puTmk-SDfH-6">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-2" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="150" width="152" x="432" y="98" as="geometry" />
+            <mxGeometry height="215" width="152" x="432" y="98" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-37: アクセス権限エラー（403）&lt;/b&gt;&#xa;・閲覧／操作の権限なし&#xa;・管理者くんの日記の未解放は対象外&#xa;・ホームへ戻る" mermaidId="n:SC37" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-37: アクセス権限エラー（403）&lt;/b&gt;&#xa;・閲覧／操作の権限なし&#xa;・管理者くんの日記の未解放は対象外&#xa;・ホームへ戻る" id="BXUHYDjnn7puTmk-SDfH-7">
+        <UserObject label="&lt;b&gt;SC-37: アクセス権限エラー（403）&lt;/b&gt;&#xa;・閲覧／操作の権限なし&#xa;・管理者くんの日記の未解放は対象外&#xa;（閲覧不可を案内）&#xa;・ホームへ戻る" mermaidId="n:SC37" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-37: アクセス権限エラー（403）&lt;/b&gt;&#xa;・閲覧／操作の権限なし&#xa;・管理者くんの日記の未解放は対象外&#xa;（閲覧不可を案内）&#xa;・ホームへ戻る" id="BXUHYDjnn7puTmk-SDfH-7">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-2" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="213" width="152" x="432" y="353" as="geometry" />
+            <mxGeometry height="235" width="152" x="432" y="353" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="全画面" mermaidId="n:ANY" mermaidBaseStyle="ellipse;html=1;aspect=fixed;strokeWidth=2;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="全画面" id="BXUHYDjnn7puTmk-SDfH-8">
@@ -44,9 +44,9 @@
             <mxGeometry height="184" width="184" x="24" y="663" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="該当画面内で&#xa;入力・リクエスト不備を通知" mermaidId="n:N400" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="該当画面内で&#xa;入力・リクエスト不備を通知" id="BXUHYDjnn7puTmk-SDfH-9">
+        <UserObject label="該当画面内で&#xa;入力・リクエスト不備を通知&#xa;（400・422）" mermaidId="n:N400" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="該当画面内で&#xa;入力・リクエスト不備を通知&#xa;（400・422）" id="BXUHYDjnn7puTmk-SDfH-9">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-2" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="87" width="152" x="432" y="711" as="geometry" />
+            <mxGeometry height="105" width="152" x="432" y="711" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;b&gt;SC-32: システムエラー&lt;/b&gt;&#xa;・予期しない内部異常&#xa;（DBアクセス失敗、サーバー内部例外、想定外の結果）&#xa;・内部情報は非表示&#xa;・管理者くんの口調で案内" mermaidId="n:SC32" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-32: システムエラー&lt;/b&gt;&#xa;・予期しない内部異常&#xa;（DBアクセス失敗、サーバー内部例外、想定外の結果）&#xa;・内部情報は非表示&#xa;・管理者くんの口調で案内" id="BXUHYDjnn7puTmk-SDfH-10">
@@ -69,7 +69,7 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="402" y="306" />
-                <mxPoint x="402" y="194" />
+                <mxPoint x="402" y="235" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -79,19 +79,19 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="402" y="327" />
-                <mxPoint x="402" y="428" />
+                <mxPoint x="402" y="435" />
               </Array>
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="400" mermaidId="e:ANY-&gt;N400#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="400" id="BXUHYDjnn7puTmk-SDfH-15">
+        <UserObject label="400・422" mermaidId="e:ANY-&gt;N400#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="400・422" id="BXUHYDjnn7puTmk-SDfH-15">
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-2" source="BXUHYDjnn7puTmk-SDfH-8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-9">
             <mxGeometry relative="1" as="geometry">
               <Array as="points" />
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="500・502・503" mermaidId="e:ANY-&gt;SC32#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.72;entryX=0;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="500・502・503" id="BXUHYDjnn7puTmk-SDfH-16">
+        <UserObject label="500・502・503（保存失敗を除く）" mermaidId="e:ANY-&gt;SC32#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.72;entryX=0;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="500・502・503（保存失敗を除く）" id="BXUHYDjnn7puTmk-SDfH-16">
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-2" source="BXUHYDjnn7puTmk-SDfH-8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.72;entryX=0;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-10">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
@@ -182,9 +182,9 @@
             <mxGeometry height="318" width="171" x="24" y="616" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-13: 完全削除の確認&lt;/b&gt;&#xa;・完全削除（復元不可）／キャンセル&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" mermaidId="n:SC13" mermaidBaseStyle="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-13: 完全削除の確認&lt;/b&gt;&#xa;・完全削除（復元不可）／キャンセル&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" id="BXUHYDjnn7puTmk-SDfH-28">
+        <UserObject label="&lt;b&gt;SC-13: 完全削除の確認&lt;/b&gt;&#xa;・完全削除（復元不可）／キャンセル&#xa;・フォルダを含む場合は警告：&#xa;所属する全記事を完全削除&#xa;（個別削除済みも含む）&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" mermaidId="n:SC13" mermaidBaseStyle="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-13: 完全削除の確認&lt;/b&gt;&#xa;・完全削除（復元不可）／キャンセル&#xa;・フォルダを含む場合は警告：&#xa;所属する全記事を完全削除&#xa;（個別削除済みも含む）&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" id="BXUHYDjnn7puTmk-SDfH-28">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-26" style="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="318" width="171" x="24" y="48" as="geometry" />
+            <mxGeometry height="318" width="190" x="24" y="48" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;b&gt;SC-28: 画像の拡大表示&lt;/b&gt;&#xa;・画像を拡大&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる" mermaidId="n:SC28" mermaidBaseStyle="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-28: 画像の拡大表示&lt;/b&gt;&#xa;・画像を拡大&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる" id="BXUHYDjnn7puTmk-SDfH-29">
@@ -212,7 +212,7 @@
             <mxGeometry height="150" width="152" x="450" y="90" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-25: 古紙の一覧&lt;/b&gt;&#xa;・投稿日時の降順／残り時間&#xa;・スワイプ／ドラッグで一括して手放す&#xa;・確認画面なし&#xa;・0件時の案内なし" mermaidId="n:SC25" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-25: 古紙の一覧&lt;/b&gt;&#xa;・投稿日時の降順／残り時間&#xa;・スワイプ／ドラッグで一括して手放す&#xa;・確認画面なし&#xa;・0件時の案内なし" id="BXUHYDjnn7puTmk-SDfH-34">
+        <UserObject label="&lt;b&gt;SC-25: 古紙の一覧&lt;/b&gt;&#xa;・投稿日時の降順（残り時間は非表示）&#xa;・スワイプ／ドラッグで一括して手放す&#xa;・確認画面なし&#xa;・0件時の案内なし" mermaidId="n:SC25" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-25: 古紙の一覧&lt;/b&gt;&#xa;・投稿日時の降順（残り時間は非表示）&#xa;・スワイプ／ドラッグで一括して手放す&#xa;・確認画面なし&#xa;・0件時の案内なし" id="BXUHYDjnn7puTmk-SDfH-34">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-32" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
             <mxGeometry height="234" width="152" x="24" y="48" as="geometry" />
           </mxCell>
@@ -249,9 +249,9 @@
             <mxGeometry height="1069" width="2639" x="5283" y="1052" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-14: 日記側ホーム&lt;/b&gt;&#xa;・月の満ち欠け／一年前の記録通知&#xa;・新しいページの解放通知と管理者くんのセリフ&#xa;・日記一覧／日記作成／サブ日記&#xa;・古紙一覧／ごみ箱／管理者くんの日記&#xa;・メモ側切替／設定／ヘルプ" mermaidId="n:SC14" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-14: 日記側ホーム&lt;/b&gt;&#xa;・月の満ち欠け／一年前の記録通知&#xa;・新しいページの解放通知と管理者くんのセリフ&#xa;・日記一覧／日記作成／サブ日記&#xa;・古紙一覧／ごみ箱／管理者くんの日記&#xa;・メモ側切替／設定／ヘルプ" id="BXUHYDjnn7puTmk-SDfH-39">
+        <UserObject label="&lt;b&gt;SC-14: 日記側ホーム&lt;/b&gt;&#xa;・月の満ち欠け／一年前の記録通知&#xa;・解放通知とセリフは次の表示時&#xa;（重複通知なし）&#xa;・一年前の記録&#xa;「見てみる」→SC-16&#xa;「見ない」→留まる&#xa;・日記一覧／日記作成／サブ日記&#xa;・古紙一覧／ごみ箱／管理者くんの日記&#xa;・メモ側切替／設定／ヘルプ" mermaidId="n:SC14" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-14: 日記側ホーム&lt;/b&gt;&#xa;・月の満ち欠け／一年前の記録通知&#xa;・解放通知とセリフは次の表示時&#xa;（重複通知なし）&#xa;・一年前の記録&#xa;「見てみる」→SC-16&#xa;「見ない」→留まる&#xa;・日記一覧／日記作成／サブ日記&#xa;・古紙一覧／ごみ箱／管理者くんの日記&#xa;・メモ側切替／設定／ヘルプ" id="BXUHYDjnn7puTmk-SDfH-39">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-38" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="318" width="152" x="24" y="48" as="geometry" />
+            <mxGeometry height="440" width="152" x="24" y="48" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;b&gt;SC-15: 日記一覧（メイン）&lt;/b&gt;&#xa;・メイン日記のみ表示&#xa;・作成／編集／削除&#xa;・サブ日記へ" mermaidId="n:SC15" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-15: 日記一覧（メイン）&lt;/b&gt;&#xa;・メイン日記のみ表示&#xa;・作成／編集／削除&#xa;・サブ日記へ" id="BXUHYDjnn7puTmk-SDfH-40">
@@ -259,7 +259,7 @@
             <mxGeometry height="172" width="152" x="486" y="290" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-16: 日記の作成・編集&lt;/b&gt;&#xa;・メイン／サブ日記&#xa;・自動保存／未保存内容の自動復元と通知&#xa;・画像添付（処理中表示、進捗率なし）" mermaidId="n:SC16" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-16: 日記の作成・編集&lt;/b&gt;&#xa;・メイン／サブ日記&#xa;・自動保存／未保存内容の自動復元と通知&#xa;・画像添付（処理中表示、進捗率なし）" id="BXUHYDjnn7puTmk-SDfH-41">
+        <UserObject label="&lt;b&gt;SC-16: 日記の作成・編集&lt;/b&gt;&#xa;・メイン／サブ日記&#xa;・自動保存（離脱時は保存完了を待つ）&#xa;・画像添付（処理中表示、進捗率なし）" mermaidId="n:SC16" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-16: 日記の作成・編集&lt;/b&gt;&#xa;・メイン／サブ日記&#xa;・自動保存（離脱時は保存完了を待つ）&#xa;・画像添付（処理中表示、進捗率なし）" id="BXUHYDjnn7puTmk-SDfH-41">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-38" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
             <mxGeometry height="234" width="152" x="2090" y="752" as="geometry" />
           </mxCell>
@@ -279,19 +279,19 @@
             <mxGeometry height="172" width="152" x="1656" y="287" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-20: 日記・サブ日記の削除確認&lt;/b&gt;&#xa;・日記1件／サブ日記（中身を含む）の削除&#xa;・メイン日記自体は削除不可&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" mermaidId="n:SC20" mermaidBaseStyle="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-20: 日記・サブ日記の削除確認&lt;/b&gt;&#xa;・日記1件／サブ日記（中身を含む）の削除&#xa;・メイン日記自体は削除不可&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" id="BXUHYDjnn7puTmk-SDfH-45">
+        <UserObject label="&lt;b&gt;SC-20: 日記・サブ日記の削除確認&lt;/b&gt;&#xa;・日記1件／サブ日記（中身を含む）の削除&#xa;・メイン日記自体は削除不可&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・一覧で削除：留まり表示更新&#xa;・SC-16で削除：&#xa;メインはSC-15、サブはSC-19へ&#xa;・フォルダ削除：SC-17へ&#xa;・キャンセル：呼び出し元に留まる" mermaidId="n:SC20" mermaidBaseStyle="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-20: 日記・サブ日記の削除確認&lt;/b&gt;&#xa;・日記1件／サブ日記（中身を含む）の削除&#xa;・メイン日記自体は削除不可&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・一覧で削除：留まり表示更新&#xa;・SC-16で削除：&#xa;メインはSC-15、サブはSC-19へ&#xa;・フォルダ削除：SC-17へ&#xa;・キャンセル：呼び出し元に留まる" id="BXUHYDjnn7puTmk-SDfH-45">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-38" style="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="382" width="171" x="2444" y="137" as="geometry" />
+            <mxGeometry height="420" width="171" x="2444" y="137" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-21: 日記のごみ箱&lt;/b&gt;&#xa;・復元／完全削除&#xa;・サブ日記は1項目で表示&#xa;・操作後もこの画面に留まる" mermaidId="n:SC21" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-21: 日記のごみ箱&lt;/b&gt;&#xa;・復元／完全削除&#xa;・サブ日記は1項目で表示&#xa;・操作後もこの画面に留まる" id="BXUHYDjnn7puTmk-SDfH-46">
+        <UserObject label="&lt;b&gt;SC-21: 日記のごみ箱&lt;/b&gt;&#xa;・サブ日記は1項目で表示&#xa;・フォルダ完全削除は全記事が対象&#xa;・選択モード&#xa;・個別選択／解除&#xa;・全選択／全解除&#xa;・個別／一括の復元・完全削除&#xa;・完全削除時のみSC-13&#xa;・操作後は留まり表示更新&#xa;・再復元／期限超過はここで通知" mermaidId="n:SC21" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-21: 日記のごみ箱&lt;/b&gt;&#xa;・サブ日記は1項目で表示&#xa;・フォルダ完全削除は全記事が対象&#xa;・選択モード&#xa;・個別選択／解除&#xa;・全選択／全解除&#xa;・個別／一括の復元・完全削除&#xa;・完全削除時のみSC-13&#xa;・操作後は留まり表示更新&#xa;・再復元／期限超過はここで通知" id="BXUHYDjnn7puTmk-SDfH-46">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-38" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="172" width="152" x="486" y="548" as="geometry" />
+            <mxGeometry height="190" width="240" x="398" y="533" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-22: 管理者くんの日記（一覧・アーカイブ）&lt;/b&gt;&#xa;・月ごとのページ一覧&#xa;・アーカイブ" mermaidId="n:SC22" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-22: 管理者くんの日記（一覧・アーカイブ）&lt;/b&gt;&#xa;・月ごとのページ一覧&#xa;・アーカイブ" id="BXUHYDjnn7puTmk-SDfH-47">
+        <UserObject label="&lt;b&gt;SC-22: 管理者くんの日記（一覧・アーカイブ）&lt;/b&gt;&#xa;・月ごとのページ一覧&#xa;・アーカイブ&#xa;・未解放は閲覧不可を案内" mermaidId="n:SC22" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-22: 管理者くんの日記（一覧・アーカイブ）&lt;/b&gt;&#xa;・月ごとのページ一覧&#xa;・アーカイブ&#xa;・未解放は閲覧不可を案内" id="BXUHYDjnn7puTmk-SDfH-47">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-38" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="172" width="152" x="486" y="770" as="geometry" />
+            <mxGeometry height="172" width="240" x="398" y="770" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;b&gt;SC-23: 管理者くんの日記（ページ表示）&lt;/b&gt;&#xa;・解放済みページの本文&#xa;・前後ページへ移動" mermaidId="n:SC23" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-23: 管理者くんの日記（ページ表示）&lt;/b&gt;&#xa;・解放済みページの本文&#xa;・前後ページへ移動" id="BXUHYDjnn7puTmk-SDfH-48">
@@ -303,7 +303,7 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-38" source="BXUHYDjnn7puTmk-SDfH-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.55;entryX=0;entryY=0.35;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-40">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="242" y="223" />
+                <mxPoint x="242" y="290" />
                 <mxPoint x="242" y="299" />
                 <mxPoint x="456" y="299" />
                 <mxPoint x="456" y="351" />
@@ -311,11 +311,11 @@
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="日記作成ボタン（メイン）" mermaidId="e:SC14-&gt;SC16#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.65;entryX=0;entryY=0.16;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="日記作成ボタン（メイン）" id="BXUHYDjnn7puTmk-SDfH-50">
+        <UserObject label="日記作成ボタン（メイン）／一年前の記録「見てみる」" mermaidId="e:SC14-&gt;SC16#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.65;entryX=0;entryY=0.16;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="日記作成ボタン（メイン）／一年前の記録「見てみる」" id="BXUHYDjnn7puTmk-SDfH-50">
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-38" source="BXUHYDjnn7puTmk-SDfH-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.65;entryX=0;entryY=0.16;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-41">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="230" y="256" />
+                <mxPoint x="230" y="334" />
                 <mxPoint x="230" y="535" />
                 <mxPoint x="2048" y="535" />
                 <mxPoint x="2048" y="789" />
@@ -327,7 +327,7 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-38" source="BXUHYDjnn7puTmk-SDfH-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.45;entryX=0;entryY=0.36;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-42">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="680" y="190" />
+                <mxPoint x="680" y="246" />
                 <mxPoint x="680" y="322" />
                 <mxPoint x="880" y="322" />
                 <mxPoint x="880" y="380" />
@@ -339,8 +339,8 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-38" source="BXUHYDjnn7puTmk-SDfH-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.76;entryX=0;entryY=0.35;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-46">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="218" y="289" />
-                <mxPoint x="218" y="609" />
+                <mxPoint x="218" y="382" />
+                <mxPoint x="218" y="601" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -349,8 +349,8 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-38" source="BXUHYDjnn7puTmk-SDfH-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.86;entryX=0;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-47">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="206" y="322" />
-                <mxPoint x="206" y="855" />
+                <mxPoint x="206" y="426" />
+                <mxPoint x="206" y="856" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -438,7 +438,7 @@
                 <mxPoint x="668" y="338" />
                 <mxPoint x="668" y="236" />
                 <mxPoint x="2402" y="236" />
-                <mxPoint x="2402" y="328" />
+                <mxPoint x="2402" y="347" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -450,7 +450,7 @@
                 <mxPoint x="2272" y="798" />
                 <mxPoint x="2272" y="759" />
                 <mxPoint x="2402" y="759" />
-                <mxPoint x="2402" y="417" />
+                <mxPoint x="2402" y="443" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -462,7 +462,7 @@
                 <mxPoint x="1838" y="348" />
                 <mxPoint x="1838" y="180" />
                 <mxPoint x="2414" y="180" />
-                <mxPoint x="2414" y="238" />
+                <mxPoint x="2414" y="246" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -496,12 +496,12 @@
             <mxGeometry height="277" width="171" x="528" y="73" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-07: メモ一覧&lt;/b&gt;&#xa;・タブで絞り込み&#xa;・自動削除アイコン&#xa;・新規作成／削除" mermaidId="n:SC07" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-07: メモ一覧&lt;/b&gt;&#xa;・タブで絞り込み&#xa;・自動削除アイコン&#xa;・新規作成／削除" id="BXUHYDjnn7puTmk-SDfH-69">
+        <UserObject label="&lt;b&gt;SC-07: メモ一覧&lt;/b&gt;&#xa;・タグで絞り込み&#xa;・自動削除アイコン&#xa;・新規作成／削除" mermaidId="n:SC07" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-07: メモ一覧&lt;/b&gt;&#xa;・タグで絞り込み&#xa;・自動削除アイコン&#xa;・新規作成／削除" id="BXUHYDjnn7puTmk-SDfH-69">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-66" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
             <mxGeometry height="150" width="152" x="542" y="692" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-08: メモの作成・編集&lt;/b&gt;&#xa;・自動保存／未保存内容の自動復元と通知&#xa;・画像添付（処理中表示、進捗率なし）&#xa;・タグ設定／削除&#xa;・自動削除の設定・解除" mermaidId="n:SC08" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-08: メモの作成・編集&lt;/b&gt;&#xa;・自動保存／未保存内容の自動復元と通知&#xa;・画像添付（処理中表示、進捗率なし）&#xa;・タグ設定／削除&#xa;・自動削除の設定・解除" id="BXUHYDjnn7puTmk-SDfH-70">
+        <UserObject label="&lt;b&gt;SC-08: メモの作成・編集&lt;/b&gt;&#xa;・自動保存（離脱時は保存完了を待つ）&#xa;・画像添付（処理中表示、進捗率なし）&#xa;・タグ設定／削除&#xa;・自動削除の設定・解除" mermaidId="n:SC08" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-08: メモの作成・編集&lt;/b&gt;&#xa;・自動保存（離脱時は保存完了を待つ）&#xa;・画像添付（処理中表示、進捗率なし）&#xa;・タグ設定／削除&#xa;・自動削除の設定・解除" id="BXUHYDjnn7puTmk-SDfH-70">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-66" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
             <mxGeometry height="255" width="152" x="945" y="1356" as="geometry" />
           </mxCell>
@@ -511,14 +511,14 @@
             <mxGeometry height="129" width="152" x="1399" y="994" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-11: メモの削除確認&lt;/b&gt;&#xa;・削除する（ごみ箱へ移動）／キャンセル&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" mermaidId="n:SC11" mermaidBaseStyle="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-11: メモの削除確認&lt;/b&gt;&#xa;・削除する（ごみ箱へ移動）／キャンセル&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" id="BXUHYDjnn7puTmk-SDfH-72">
+        <UserObject label="&lt;b&gt;SC-11: メモの削除確認&lt;/b&gt;&#xa;・削除する（ごみ箱へ移動）／キャンセル&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・一覧で削除：留まり表示更新&#xa;・SC-08で削除：SC-07へ&#xa;・キャンセル：呼び出し元に留まる" mermaidId="n:SC11" mermaidBaseStyle="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-11: メモの削除確認&lt;/b&gt;&#xa;・削除する（ごみ箱へ移動）／キャンセル&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・一覧で削除：留まり表示更新&#xa;・SC-08で削除：SC-07へ&#xa;・キャンセル：呼び出し元に留まる" id="BXUHYDjnn7puTmk-SDfH-72">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-66" style="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="318" width="171" x="1399" y="626" as="geometry" />
+            <mxGeometry height="340" width="171" x="1399" y="626" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-12: メモのごみ箱&lt;/b&gt;&#xa;・削除日時の降順表示&#xa;・復元／個別・一括の完全削除&#xa;・操作後もこの画面に留まる" mermaidId="n:SC12" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-12: メモのごみ箱&lt;/b&gt;&#xa;・削除日時の降順表示&#xa;・復元／個別・一括の完全削除&#xa;・操作後もこの画面に留まる" id="BXUHYDjnn7puTmk-SDfH-73">
+        <UserObject label="&lt;b&gt;SC-12: メモのごみ箱&lt;/b&gt;&#xa;・削除日時の降順表示&#xa;・選択モード&#xa;・個別選択／解除&#xa;・全選択／全解除&#xa;・個別／一括の復元・完全削除&#xa;・完全削除時のみSC-13&#xa;・操作後は留まり表示更新&#xa;・再復元／期限超過はここで通知" mermaidId="n:SC12" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-12: メモのごみ箱&lt;/b&gt;&#xa;・削除日時の降順表示&#xa;・選択モード&#xa;・個別選択／解除&#xa;・全選択／全解除&#xa;・個別／一括の復元・完全削除&#xa;・完全削除時のみSC-13&#xa;・操作後は留まり表示更新&#xa;・再復元／期限超過はここで通知" id="BXUHYDjnn7puTmk-SDfH-73">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-66" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="192" width="152" x="538" y="438" as="geometry" />
+            <mxGeometry height="200" width="240" x="450" y="438" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="&lt;b&gt;SC-35: 自動削除の期間選択&lt;/b&gt;&#xa;・1日（規定値）／3日&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" mermaidId="n:SC35" mermaidBaseStyle="html=1;rounded=1;whiteSpace=wrap;arcSize=50;strokeWidth=2;fillColor=#fff8e1;strokeColor=#b7791f;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-35: 自動削除の期間選択&lt;/b&gt;&#xa;・1日（規定値）／3日&#xa;・呼び出し元の画面上にオーバーレイ表示&#xa;・閉じると呼び出し元の画面に留まる&#xa;・操作後は呼び出し元の画面に留まる" id="BXUHYDjnn7puTmk-SDfH-74">
@@ -561,7 +561,7 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="242" y="419" />
-                <mxPoint x="242" y="533" />
+                <mxPoint x="242" y="538" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -583,7 +583,7 @@
                 <mxPoint x="729" y="767" />
                 <mxPoint x="729" y="753" />
                 <mxPoint x="1369" y="753" />
-                <mxPoint x="1369" y="736" />
+                <mxPoint x="1369" y="741" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -593,7 +593,7 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1127" y="1384" />
-                <mxPoint x="1127" y="834" />
+                <mxPoint x="1127" y="850" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -648,9 +648,9 @@
             <mxGeometry height="208" width="208" x="742" y="288" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-02: 新規登録&lt;/b&gt;&#xa;・メールアドレス／パスワード入力&#xa;・登録後は自動ログイン" mermaidId="n:SC02" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-02: 新規登録&lt;/b&gt;&#xa;・メールアドレス／パスワード入力&#xa;・登録後は自動ログイン" id="BXUHYDjnn7puTmk-SDfH-89">
+        <UserObject label="&lt;b&gt;SC-02: 新規登録&lt;/b&gt;&#xa;・メールアドレス／パスワード／&#xa;パスワード（確認）入力&#xa;・登録後は自動ログイン" mermaidId="n:SC02" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-02: 新規登録&lt;/b&gt;&#xa;・メールアドレス／パスワード／&#xa;パスワード（確認）入力&#xa;・登録後は自動ログイン" id="BXUHYDjnn7puTmk-SDfH-89">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-85" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#ffffff;strokeColor=#28253D;fontColor=#28253D;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
-            <mxGeometry height="150" width="152" x="1538" y="540" as="geometry" />
+            <mxGeometry height="170" width="152" x="1538" y="540" as="geometry" />
           </mxCell>
         </UserObject>
         <UserObject label="登録可能？" mermaidId="n:D_REGISTER" mermaidBaseStyle="rhombus;html=1;strokeWidth=2;whiteSpace=wrap;fillColor=#eef2ff;strokeColor=#4c51bf;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="登録可能？" id="BXUHYDjnn7puTmk-SDfH-90">
@@ -658,7 +658,7 @@
             <mxGeometry height="208" width="208" x="1844" y="429" as="geometry" />
           </mxCell>
         </UserObject>
-        <UserObject label="&lt;b&gt;SC-03: 認証エラー&lt;/b&gt;&#xa;・ログイン失敗の表示&#xa;・登録済みメールアドレスの表示&#xa;・SC-01／SC-02内に表示" mermaidId="n:SC03" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-03: 認証エラー&lt;/b&gt;&#xa;・ログイン失敗の表示&#xa;・登録済みメールアドレスの表示&#xa;・SC-01／SC-02内に表示" id="BXUHYDjnn7puTmk-SDfH-91">
+        <UserObject label="&lt;b&gt;SC-03: 認証エラー&lt;/b&gt;&#xa;・ログイン失敗の表示&#xa;・登録済みメールアドレスの表示（409）&#xa;・SC-01／SC-02内に表示" mermaidId="n:SC03" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;SC-03: 認証エラー&lt;/b&gt;&#xa;・ログイン失敗の表示&#xa;・登録済みメールアドレスの表示（409）&#xa;・SC-01／SC-02内に表示" id="BXUHYDjnn7puTmk-SDfH-91">
           <mxCell parent="BXUHYDjnn7puTmk-SDfH-85" style="html=1;whiteSpace=wrap;strokeWidth=2;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#333333;fontFamily=Recursive;fontSize=14;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" vertex="1">
             <mxGeometry height="192" width="152" x="1168" y="407" as="geometry" />
           </mxCell>
@@ -693,7 +693,7 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1508" y="606" />
-                <mxPoint x="1508" y="615" />
+                <mxPoint x="1508" y="625" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -702,7 +702,7 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-85" source="BXUHYDjnn7puTmk-SDfH-89" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.71;entryX=1;entryY=0.68;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-87">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="579" y="647" />
+                <mxPoint x="579" y="660" />
                 <mxPoint x="579" y="625" />
               </Array>
             </mxGeometry>
@@ -712,7 +712,7 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-85" source="BXUHYDjnn7puTmk-SDfH-89" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.5;entryX=0;entryY=0.65;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-90">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="1814" y="615" />
+                <mxPoint x="1814" y="625" />
                 <mxPoint x="1814" y="564" />
               </Array>
             </mxGeometry>
@@ -728,7 +728,7 @@
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="同一メールアドレスあり" mermaidId="e:D_REGISTER-&gt;SC03#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.35;entryX=1;entryY=0.35;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="同一メールアドレスあり" id="BXUHYDjnn7puTmk-SDfH-99">
+        <UserObject label="同一メールアドレスあり（409）" mermaidId="e:D_REGISTER-&gt;SC03#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.35;entryX=1;entryY=0.35;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="同一メールアドレスあり（409）" id="BXUHYDjnn7puTmk-SDfH-99">
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-85" source="BXUHYDjnn7puTmk-SDfH-90" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.35;entryX=1;entryY=0.35;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-91">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
@@ -755,7 +755,7 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1508" y="531" />
-                <mxPoint x="1508" y="583" />
+                <mxPoint x="1508" y="589" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -866,8 +866,8 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-73" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=block;startSize=8;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.49;entryX=0;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;sourcePerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-28">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="4293" y="1040" />
-                <mxPoint x="4333" y="1040" />
+                <mxPoint x="4293" y="1043" />
+                <mxPoint x="4333" y="1043" />
                 <mxPoint x="4333" y="1299" />
                 <mxPoint x="4627" y="1299" />
                 <mxPoint x="4627" y="1321" />
@@ -888,8 +888,8 @@
                 <mxPoint x="4530" y="869" />
                 <mxPoint x="5110" y="869" />
                 <mxPoint x="5253" y="869" />
-                <mxPoint x="5253" y="1210" />
-                <mxPoint x="5273" y="1210" />
+                <mxPoint x="5253" y="1249" />
+                <mxPoint x="5273" y="1249" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -898,8 +898,8 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.66;entryX=1;entryY=0.54;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-67">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="5273" y="1308" />
-                <mxPoint x="5233" y="1308" />
+                <mxPoint x="5273" y="1390" />
+                <mxPoint x="5233" y="1390" />
                 <mxPoint x="5233" y="911" />
                 <mxPoint x="5110" y="911" />
                 <mxPoint x="4530" y="911" />
@@ -948,8 +948,8 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-46" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=block;startSize=8;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.64;entryX=1;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;sourcePerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-28">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="5273" y="1711" />
-                <mxPoint x="5233" y="1711" />
+                <mxPoint x="5273" y="1705" />
+                <mxPoint x="5233" y="1705" />
                 <mxPoint x="5233" y="1583" />
                 <mxPoint x="4966" y="1583" />
                 <mxPoint x="4966" y="1321" />
@@ -962,7 +962,7 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.34;entryX=0;entryY=0.5;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-34">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="5513" y="1210" />
+                <mxPoint x="5513" y="1249" />
                 <mxPoint x="5513" y="1163" />
                 <mxPoint x="7932" y="1163" />
                 <mxPoint x="7992" y="1163" />
@@ -1066,7 +1066,7 @@
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="保存失敗／通信断（408・504）" mermaidId="e:SC08-&gt;SC29#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.89;entryX=0;entryY=0.75;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="保存失敗／通信断（408・504）" id="BXUHYDjnn7puTmk-SDfH-123">
+        <UserObject label="保存失敗／通信断（408・504・5xx）" mermaidId="e:SC08-&gt;SC29#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.89;entryX=0;entryY=0.75;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="保存失敗／通信断（408・504・5xx）" id="BXUHYDjnn7puTmk-SDfH-123">
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-70" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.89;entryX=0;entryY=0.75;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-3">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
@@ -1080,13 +1080,13 @@
                 <mxPoint x="6603" y="3017" />
                 <mxPoint x="8116" y="3017" />
                 <mxPoint x="8359" y="3017" />
-                <mxPoint x="8359" y="2855" />
-                <mxPoint x="8399" y="2855" />
+                <mxPoint x="8359" y="2884" />
+                <mxPoint x="8399" y="2884" />
               </Array>
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="保存失敗／通信断（408・504）" mermaidId="e:SC16-&gt;SC29#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.65;entryX=0;entryY=0.41;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="保存失敗／通信断（408・504）" id="BXUHYDjnn7puTmk-SDfH-124">
+        <UserObject label="保存失敗／通信断（408・504・5xx）" mermaidId="e:SC16-&gt;SC29#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.65;entryX=0;entryY=0.41;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="保存失敗／通信断（408・504・5xx）" id="BXUHYDjnn7puTmk-SDfH-124">
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.65;entryX=0;entryY=0.41;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-3">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
@@ -1094,8 +1094,8 @@
                 <mxPoint x="7972" y="1956" />
                 <mxPoint x="7972" y="2944" />
                 <mxPoint x="8319" y="2944" />
-                <mxPoint x="8319" y="2804" />
-                <mxPoint x="8399" y="2804" />
+                <mxPoint x="8319" y="2819" />
+                <mxPoint x="8399" y="2819" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1104,8 +1104,8 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.24;entryX=1;entryY=0.82;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-70">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="8399" y="2778" />
-                <mxPoint x="8299" y="2778" />
+                <mxPoint x="8399" y="2787" />
+                <mxPoint x="8299" y="2787" />
                 <mxPoint x="8299" y="2912" />
                 <mxPoint x="8116" y="2912" />
                 <mxPoint x="6603" y="2912" />
@@ -1124,8 +1124,8 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.58;entryX=1;entryY=0.8;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-41">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="8399" y="2829" />
-                <mxPoint x="8339" y="2829" />
+                <mxPoint x="8399" y="2852" />
+                <mxPoint x="8339" y="2852" />
                 <mxPoint x="8339" y="2986" />
                 <mxPoint x="7952" y="2986" />
                 <mxPoint x="7952" y="1991" />
@@ -1134,7 +1134,7 @@
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="画像の添付に失敗（413を含む）" mermaidId="e:SC08-&gt;SC30#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.67;entryX=0;entryY=0.41;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="画像の添付に失敗（413を含む）" id="BXUHYDjnn7puTmk-SDfH-127">
+        <UserObject label="画像の添付に失敗（413・415を含む）" mermaidId="e:SC08-&gt;SC30#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.67;entryX=0;entryY=0.41;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="画像の添付に失敗（413・415を含む）" id="BXUHYDjnn7puTmk-SDfH-127">
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-70" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.67;entryX=0;entryY=0.41;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-4">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
@@ -1148,13 +1148,13 @@
                 <mxPoint x="6603" y="2701" />
                 <mxPoint x="8116" y="2701" />
                 <mxPoint x="8239" y="2701" />
-                <mxPoint x="8239" y="2467" />
-                <mxPoint x="8399" y="2467" />
+                <mxPoint x="8239" y="2480" />
+                <mxPoint x="8399" y="2480" />
               </Array>
             </mxGeometry>
           </mxCell>
         </UserObject>
-        <UserObject label="画像の添付に失敗（413を含む）" mermaidId="e:SC16-&gt;SC30#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.5;entryX=0;entryY=0.58;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="画像の添付に失敗（413を含む）" id="BXUHYDjnn7puTmk-SDfH-128">
+        <UserObject label="画像の添付に失敗（413・415を含む）" mermaidId="e:SC16-&gt;SC30#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=16;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.5;entryX=0;entryY=0.58;strokeWidth=2;targetPerimeterSpacing=4;" mermaidBaseValue="画像の添付に失敗（413・415を含む）" id="BXUHYDjnn7puTmk-SDfH-128">
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.5;entryX=0;entryY=0.58;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-4">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
@@ -1162,8 +1162,8 @@
                 <mxPoint x="7992" y="1921" />
                 <mxPoint x="7992" y="2733" />
                 <mxPoint x="8259" y="2733" />
-                <mxPoint x="8259" y="2493" />
-                <mxPoint x="8399" y="2493" />
+                <mxPoint x="8259" y="2512" />
+                <mxPoint x="8399" y="2512" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1172,8 +1172,8 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.76;entryX=1;entryY=0.74;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-70">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="8399" y="2518" />
-                <mxPoint x="8279" y="2518" />
+                <mxPoint x="8399" y="2545" />
+                <mxPoint x="8279" y="2545" />
                 <mxPoint x="8279" y="2870" />
                 <mxPoint x="8116" y="2870" />
                 <mxPoint x="6603" y="2870" />
@@ -1192,8 +1192,8 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.24;entryX=1;entryY=0.35;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-41">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="8399" y="2441" />
-                <mxPoint x="8239" y="2441" />
+                <mxPoint x="8399" y="2449" />
+                <mxPoint x="8239" y="2449" />
                 <mxPoint x="8239" y="1885" />
                 <mxPoint x="7932" y="1885" />
               </Array>
@@ -1204,7 +1204,7 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.65;entryX=1;entryY=0.86;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-67">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="8811" y="2823" />
+                <mxPoint x="8811" y="2837" />
                 <mxPoint x="8811" y="2904" />
                 <mxPoint x="8399" y="2904" />
                 <mxPoint x="8379" y="2904" />
@@ -1226,7 +1226,7 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;dashed=1;dashPattern=2 2;fixDash=1;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=0;exitY=0.35;entryX=1;entryY=0.38;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-67">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="8811" y="2483" />
+                <mxPoint x="8811" y="2505" />
                 <mxPoint x="8811" y="2392" />
                 <mxPoint x="8399" y="2392" />
                 <mxPoint x="8259" y="2392" />
@@ -1266,7 +1266,7 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.14;entryX=0;entryY=0.72;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-21">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="5489" y="1144" />
+                <mxPoint x="5489" y="1161" />
                 <mxPoint x="5489" y="1121" />
                 <mxPoint x="7932" y="1121" />
                 <mxPoint x="7952" y="1121" />
@@ -1300,7 +1300,7 @@
           <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-1" source="BXUHYDjnn7puTmk-SDfH-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;exitX=1;exitY=0.24;entryX=0;entryY=0.7;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;" target="BXUHYDjnn7puTmk-SDfH-22">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="5501" y="1177" />
+                <mxPoint x="5501" y="1205" />
                 <mxPoint x="5501" y="1142" />
                 <mxPoint x="7932" y="1142" />
                 <mxPoint x="7972" y="1142" />
@@ -1356,7 +1356,43 @@
             </mxGeometry>
           </mxCell>
         </UserObject>
-      </root>
+      <UserObject label="戻る（保存完了後に移動）" mermaidId="e:SC08-&gt;SC05#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0;exitY=0.929;entryX=0.507;entryY=1;" mermaidBaseValue="戻る（保存完了後に移動）" id="pr71-SC08-SC05">
+          <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-66" source="BXUHYDjnn7puTmk-SDfH-70" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0;exitY=0.929;entryX=0.507;entryY=1;" target="BXUHYDjnn7puTmk-SDfH-67">
+            <mxGeometry relative="1" as="geometry" x="0.1">
+              <Array as="points"><mxPoint x="101" y="1593" /></Array></mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="戻る（保存完了後）／削除後" mermaidId="e:SC08-&gt;SC07#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0;exitY=0.145;entryX=0.454;entryY=1;" mermaidBaseValue="戻る（保存完了後）／削除後" id="pr71-SC08-SC07">
+          <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-66" source="BXUHYDjnn7puTmk-SDfH-70" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0;exitY=0.145;entryX=0.454;entryY=1;" target="BXUHYDjnn7puTmk-SDfH-69">
+            <mxGeometry relative="1" as="geometry" x="-0.2">
+              <Array as="points"><mxPoint x="611" y="1393" /></Array></mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="戻る（保存完了後）／サブ日記の記事の削除後" mermaidId="e:SC16-&gt;SC19#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0.178;exitY=0;entryX=0.401;entryY=1;" mermaidBaseValue="戻る（保存完了後）／サブ日記の記事の削除後" id="pr71-SC16-SC19">
+          <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-38" source="BXUHYDjnn7puTmk-SDfH-41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0.178;exitY=0;entryX=0.401;entryY=1;" target="BXUHYDjnn7puTmk-SDfH-44">
+            <mxGeometry relative="1" as="geometry" x="0.1">
+              <Array as="points"><mxPoint x="2117" y="613" /><mxPoint x="1717" y="613" /></Array></mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="戻る（保存完了後）／メイン日記の削除後" mermaidId="e:SC16-&gt;SC15#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0.375;exitY=0;entryX=1;entryY=0.89;" mermaidBaseValue="戻る（保存完了後）／メイン日記の削除後" id="pr71-SC16-SC15">
+          <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-38" source="BXUHYDjnn7puTmk-SDfH-41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0.375;exitY=0;entryX=1;entryY=0.89;" target="BXUHYDjnn7puTmk-SDfH-40">
+            <mxGeometry relative="1" as="geometry" x="0.3">
+              <Array as="points"><mxPoint x="2147" y="703" /><mxPoint x="727" y="703" /><mxPoint x="727" y="443" /></Array></mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="戻る（保存完了後に移動）" mermaidId="e:SC16-&gt;SC14#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0.572;exitY=0;entryX=0.743;entryY=1;" mermaidBaseValue="戻る（保存完了後に移動）" id="pr71-SC16-SC14">
+          <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-38" source="BXUHYDjnn7puTmk-SDfH-41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0.572;exitY=0;entryX=0.743;entryY=1;" target="BXUHYDjnn7puTmk-SDfH-39">
+            <mxGeometry relative="1" as="geometry" x="0.5">
+              <Array as="points"><mxPoint x="2177" y="743" /><mxPoint x="137" y="743" /></Array></mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="サブ日記フォルダの削除後" mermaidId="e:SC19-&gt;SC17#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0.204;exitY=0;entryX=0.507;entryY=0;" mermaidBaseValue="サブ日記フォルダの削除後" id="pr71-SC19-SC17">
+          <mxCell edge="1" parent="BXUHYDjnn7puTmk-SDfH-38" source="BXUHYDjnn7puTmk-SDfH-44" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=block;endSize=8;jumpStyle=arc;jumpSize=12;strokeColor=#000000;html=1;fontSize=14;labelBackgroundColor=#cccccc;fontFamily=Recursive;fontColor=#28253D;strokeWidth=2;targetPerimeterSpacing=4;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DRecursive;exitX=0.204;exitY=0;entryX=0.507;entryY=0;" target="BXUHYDjnn7puTmk-SDfH-42">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points"><mxPoint x="1687" y="268" /><mxPoint x="987" y="268" /></Array></mxGeometry>
+          </mxCell>
+        </UserObject>
+        </root>
     </mxGraphModel>
   </diagram>
 </mxfile>
